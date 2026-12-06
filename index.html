@@ -467,7 +467,7 @@ body.pl-ziehen,body.pl-ziehen *{cursor:grabbing!important;user-select:none!impor
 /* Plan and Do: zwei Kalenderzeilen mit senkrechtem Titel, fester Kopf */
 .pd-kopf{position:sticky;top:0;z-index:8;background:var(--surface);padding-top:6px;box-shadow:0 10px 12px -14px rgba(20,24,33,.35)}
 .pd-kopf.frei{position:static;box-shadow:none}
-.pd-kopf .cols{position:relative;top:auto;margin-bottom:4px}
+.pd-kopf .cols{position:relative;top:auto}
 .pd-kopf .filterbar{margin-top:12px}
 .pd-block{display:grid;grid-template-columns:30px minmax(0,1fr) 34px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:8px}
 .pd-block .pl-woche,.pd-block .az-cal{border-radius:0;box-shadow:none}
@@ -483,15 +483,19 @@ body.pl-ziehen,body.pl-ziehen *{cursor:grabbing!important;user-select:none!impor
 /* Plan and Do: Zeilen einklappen */
 button.pd-titel{flex-direction:column;gap:8px;cursor:pointer;font:inherit;font-size:12px;font-weight:650;letter-spacing:.05em;color:var(--text-2);transition:background .12s,color .12s}
 button.pd-titel:hover{background:var(--surface-3);color:var(--text)}
-.pd-titel svg.i{width:13px;height:13px;flex:none;transform:rotate(90deg);transition:transform .15s}
-.pd-block.zu .pd-titel svg.i{transform:none}
-.pd-block.zu .pd-woche .pl-tag{min-height:84px}
-.pd-block.zu .pl-bloecke{display:none}
-.pd-kurz{display:flex;align-items:center;padding:0 16px;min-height:84px;font-size:13px;color:var(--text-2)}
-.pd-kurz b{color:var(--text);font-weight:650;margin:0 4px}
+.pd-titel svg.i{width:12px;height:12px;flex:none;opacity:0;transition:opacity .15s}
+button.pd-titel:hover svg.i{opacity:.8}
+.pd-zeilen{margin-right:8px}
+.pd-zeilen button{display:inline-flex;align-items:center;gap:7px;padding:0 11px}
+.pd-zk{flex:none;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--text-3);transition:background .15s,box-shadow .15s}
+.pd-zeilen button.on .pd-zk{background:var(--sel-line);box-shadow:none}
+.pd-zeilen button:not(.on){color:var(--text-3)}
+.pd-zeilen button:not(.on):hover{color:var(--text)}
+.pd-zw{font-size:11.5px;font-weight:600;color:var(--text-3);font-variant-numeric:tabular-nums}
+.pd-zeilen button.on .pd-zw{color:var(--sel-line)}
 /* Liste: geplante Stunden direkt nach der Tickbox */
-.row-plan{flex:none;width:44px;text-align:right;font-size:12px;font-weight:650;color:var(--sel-line);font-variant-numeric:tabular-nums;white-space:nowrap}
-.row-plan.leer{color:var(--text-3);font-weight:400}
+.row-plan{flex:none;width:58px;margin-left:2px;display:flex;align-items:center}
+.row-plan b{display:inline-block;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--sel-line) 13%,transparent);color:color-mix(in srgb,var(--sel-line) 78%,var(--text));font-size:11.5px;font-weight:600;line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .row[data-pl-drag]{cursor:grab}
 .pl-add-d{align-self:flex-start;margin-top:2px}
 /* Deadlines: Spalte „Ganze Woche“ / „Ganzer Monat“ im Kalender */
@@ -552,12 +556,14 @@ button.pd-titel:hover{background:var(--surface-3);color:var(--text)}
 .fsel select option{background:var(--surface);color:var(--text)}
 /* Spaltenkopf wie eine Tabellenüberschrift: eigene Zeile, bleibt beim Scrollen oben stehen,
    Trennlinien an den Spaltengrenzen zum Breiterziehen */
-.cols{position:sticky;top:0;z-index:5;height:30px;margin:14px 0 6px;border-radius:8px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line),0 1px 0 var(--surface);font-size:12px;font-weight:600;color:var(--text-2);user-select:none}
-.cols .c-lab{position:absolute;top:0;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help}
+.cols{position:sticky;top:0;z-index:5;height:28px;margin:16px 0 0;background:var(--surface);box-shadow:inset 0 -1px 0 var(--line-2);font-size:10.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);user-select:none}
+.cols + .sec,.pd-kopf + .sec{margin-top:12px}
+.cols .c-lab{position:absolute;top:0;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help}
 .cols .c-lab.r{text-align:right}
 .cols .c-lab.m{text-align:center}
 .cgrip{position:absolute;top:0;height:100%;width:14px;cursor:col-resize;touch-action:none;z-index:2}
-.cgrip::after{content:"";position:absolute;left:6px;top:7px;bottom:7px;width:1px;background:var(--line-2)}
+.cgrip::after{content:"";position:absolute;left:6px;top:7px;bottom:7px;width:1px;background:var(--line-2);opacity:0;transition:opacity .15s}
+.cols:hover .cgrip::after{opacity:1}
 .cgrip:hover::after,body.cdrag .cgrip::after{left:5px;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--accent)}
 body.cdrag{cursor:col-resize;user-select:none}
 .col-row{gap:12px}
@@ -957,9 +963,10 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
   .pd-block .dl-ganz{border-left:0}
   .pd-woche .pl-tag{min-height:0}
   button.pd-titel{flex-direction:row;gap:7px}
-  .pd-block.zu .pd-mitte,.pd-block.zu .dl-ganz{display:none}
-  .pd-block.zu .pd-woche .pl-tag{min-height:0}
-  .row-plan{width:34px;font-size:11px}
+  .pd-titel svg.i{display:none}
+  .pd-zeilen{order:5;flex:1 0 100%;margin:8px 0 0}
+  .row-plan{width:42px;margin-left:0}
+  .row-plan b{padding:1px 4px;font-size:10px}
   .pl-frist svg.i{display:none}
   .dl-ganz{padding:10px 0;border-left:0;border-top:1px solid var(--line)}
   .dl-ganz span{writing-mode:horizontal-tb;transform:none}
@@ -1034,7 +1041,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 
 <script>
 'use strict';
-const APP_VERSION = 'v80';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
+const APP_VERSION = 'v81';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
 
 /* ============ Datum ============ */
 const DAY = 864e5;
@@ -1539,7 +1546,7 @@ function rowHTML(t, o = {}){
   const bar = pct ? `<i class="rowprog" style="--p:${pct}%;--c:${areaColor(a) || 'var(--accent)'}" aria-hidden="true"></i>` : '';
   const pctTxt = `<span class="row-pct"${pct ? ` title="${pct} % erledigt"` : ''}>${pct ? pct + ' %' : ''}</span>`;
   const planSum = o.planSp ? planAbHeute(t).reduce((a, p) => a + p.min, 0) : 0;
-  const planSp = o.planSp ? `<span class="row-plan ${planSum ? '' : 'leer'}"${planSum ? ` title="${esc(planAbHeute(t).sort((a, b) => a.tag.localeCompare(b.tag)).map(p => `${tagTxt(p.tag)}${p.von ? ' ' + planZeit(p) : ''}: ${minTxt(p.min)}`).join(' · '))}"` : ''}>${planSum ? minKurz(planSum) : '–'}</span>` : '';
+  const planSp = o.planSp ? `<span class="row-plan ${planSum ? '' : 'leer'}"${planSum ? ` title="${esc(planAbHeute(t).sort((a, b) => a.tag.localeCompare(b.tag)).map(p => `${tagTxt(p.tag)}${p.von ? ' ' + planZeit(p) : ''}: ${minTxt(p.min)}`).join(' · '))}"` : ''}>${planSum ? `<b>${planKurz(planSum)}</b>` : ''}</span>` : '';
   const del = o.del ? `<button class="icon-btn rowdel" data-act="row-del" data-id="${t.id}" title="Löschen" aria-label="To-do löschen">${ic('trash')}</button>` : '';
   return `<div class="swipe" data-swipe="${t.id}"><div class="swipe-act"><button data-act="swipe-del" data-id="${t.id}">${ic('trash')}Löschen</button></div><div class="row ${done ? 'is-done' : ''} ${S.sel === t.id ? 'is-sel' : ''} ${t.timerStart ? 'is-fokus' : ''}" data-act="open" data-id="${t.id}"${o.ziehen ? ' data-pl-drag' : ''}>
     <button class="check ${done ? 'on' : ''}" style="--c:${areaColor(a)}" data-act="check" data-id="${t.id}" aria-label="${done ? 'Wieder öffnen' : 'Als erledigt markieren'}"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.5 3.5 7.5-8"/></svg></button>${planSp}
@@ -1589,7 +1596,7 @@ function leisteAusrichten(){
   // beim Ziehen den Griff unter dem Zeiger weg.
   if (bar.dataset.sig !== sig){
     bar.innerHTML = felder.map(([sel, key, label, , lang]) => {
-      const aus = ['.row-pct', '.row-proj', '.row-people', '.row-plan'].includes(sel) ? 'r' : sel.startsWith('.col-') ? 'm' : '';
+      const aus = ['.row-pct', '.row-proj', '.row-people'].includes(sel) ? 'r' : sel.startsWith('.col-') ? 'm' : '';
       return `<span class="c-lab ${aus}" data-lab="${sel}" title="${lang}">${label}</span>` +
         (key ? `<span class="cgrip" data-cgrip="${key}" title="Spaltenbreite ziehen – Doppelklick setzt zurück"></span>` : '');
     }).join('');
@@ -1730,6 +1737,8 @@ function fristItem(t){
 }
 const fristChip = (t, vor = '') => `<button class="dl-chip ${t.status === 'done' ? 'done' : ''} ${S.sel === t.id ? 'is-sel' : ''}" data-act="open" data-id="${t.id}" style="--c:${areaColor(areaOf(t))}" title="${esc(t.title)}"><i class="dot"></i>${vor ? `<span class="dl-cv">${vor}</span>` : ''}<span class="dl-it">${esc(t.title)}</span></button>`;
 const planAbHeute = t => plaene(t).filter(p => p.tag >= iso(TODAY));
+// „45 min“, „2 h“, „1:30 h“ – für die Plakette in der Liste
+const planKurz = m => m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)}:${pad(m % 60)} h` : `${m / 60} h`;
 function planKalender(vis){
   const mob = isMobile(), heuteIso = iso(TODAY), sel = S.calSel;
   // Monatsfristen stehen am letzten Tag ihres Monats, nach den Tagesfristen
@@ -1739,9 +1748,9 @@ function planKalender(vis){
   const lastBalken = sum => `<span class="pl-last ${sum > PLAN_ZIEL ? 'voll' : ''}"><i style="width:${Math.min(100, Math.round(sum / PLAN_ZIEL * 100))}%"></i></span>`;
   const tagSel = tag => sel?.art === 'day' && sel.wert === tag;
   const zu = k => !!S.pdZu[k];
-  // Der Titel ist zugleich der Schalter zum Ein- und Ausklappen der Zeile
-  const titelZelle = (txt, k) => `<button class="pd-titel" data-act="pd-zu" data-v="${k}" aria-expanded="${!zu(k)}" title="${txt} ${zu(k) ? 'ausklappen' : 'einklappen'}">${ic('chevR')}<span>${txt}</span></button>`;
-  const kurz = txt => `<div class="pd-mitte pd-kurz">${txt}</div>`;
+  // Ein Klick auf den senkrechten Titel blendet die Zeile aus; wieder ein über den Umschalter im Kopf
+  const titelZelle = (txt, k) => `<button class="pd-titel" data-act="pd-zu" data-v="${k}" title="${txt} ausblenden – oben wieder einblenden">${ic('close')}<span>${txt}</span></button>`;
+  let psum = 0, fanz = 0;
   const summe = (min, wofuer) => `<div class="pd-rand" title="Geplant ${wofuer}${min ? ': ' + minTxt(min) : ''}"><span>${min ? minKurz(min) : ''}</span></div>`;
   let titel, plan, fristen, periode;
   const ganz = () => { const an = sel?.art === periode.art && sel.wert === periode.wert;
@@ -1751,7 +1760,7 @@ function planKalender(vis){
     titel = `${MON[m.getMonth()]} ${m.getFullYear()}`;
     periode = { art:'month', wert:monthKey(erster), txt:'Ganzer Monat' };
     const dow = `<div class="az-dow">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span>${x}</span>`).join('')}</div>`;
-    let planW = '', fristW = '', msum = 0, fanz = 0;
+    let planW = '', fristW = '', msum = 0;
     for (let ws = mondayOf(erster); ws <= letzter; ws = addD(ws, 7)){
       let pz = '', fz = '';
       for (let i = 0; i < 7; i++){
@@ -1773,9 +1782,9 @@ function planKalender(vis){
       planW += `<div class="az-woche">${pz}</div>`;
       fristW += `<div class="az-woche">${wband}${fz}</div>`;
     }
-    const mname = MON[m.getMonth()];
-    plan = `<div class="pd-block ${zu('plan') ? 'zu' : ''}">${titelZelle('Workplan', 'plan')}${zu('plan') ? kurz(msum ? `${mname}: <b>${minTxt(msum)}</b> geplant` : `${mname}: noch nichts geplant`) : `<div class="az-cal pl-monat pd-mitte">${dow}${planW}</div>`}${summe(msum, 'in diesem Monat')}</div>`;
-    fristen = `<div class="pd-block ${zu('frist') ? 'zu' : ''}">${titelZelle('Deadlines', 'frist')}${zu('frist') ? kurz(fanz ? `${mname}: <b>${fanz}</b> ${fanz === 1 ? 'Deadline' : 'Deadlines'}` : `${mname}: keine Deadlines`) : `<div class="az-cal pl-monat pd-mitte">${dow}${fristW}</div>`}${ganz()}</div>`;
+    psum = msum;
+    plan = `<div class="pd-block">${titelZelle('Workplan', 'plan')}<div class="az-cal pl-monat pd-mitte">${dow}${planW}</div>${summe(msum, 'in diesem Monat')}</div>`;
+    fristen = `<div class="pd-block">${titelZelle('Deadlines', 'frist')}<div class="az-cal pl-monat pd-mitte">${dow}${fristW}</div>${ganz()}</div>`;
   } else {
     const ws = S.planWoche, we = addD(ws, 6);
     titel = `KW ${kw(ws)} <span class="pl-sp">${ws.getDate()}. ${ws.getMonth() !== we.getMonth() ? MON[ws.getMonth()] + ' ' : ''}– ${we.getDate()}. ${MON[we.getMonth()]}</span>`;
@@ -1783,7 +1792,7 @@ function planKalender(vis){
     let pz = '', fz = '', wsum = 0;
     for (let i = 0; i < 7; i++){
       const d = addD(ws, i), tag = iso(d), e = planAm(tag), sum = e.reduce((a, x) => a + x.p.min, 0), di = fristenAm(d);
-      wsum += sum;
+      wsum += sum; fanz += di.length;
       const kl = `${i >= 5 ? 'we' : ''} ${tag === heuteIso ? 'heute' : ''} ${d < TODAY ? 'vorbei' : ''}`;
       pz += `<div class="pl-tag ${kl} ${tag === S.planTag ? 'sel' : ''}" data-plan-tag="${tag}" data-act="pl-tag" data-d="${tag}">
         <div class="pl-tk"><span class="pl-wd">${WD[d.getDay()]}</span><span class="pl-dn">${d.getDate()}.</span><span class="pl-sum">${sum ? minKurz(sum) : ''}</span></div>
@@ -1793,17 +1802,22 @@ function planKalender(vis){
         <div class="pl-tk"><span class="pl-wd">${WD[d.getDay()]}</span><span class="pl-dn">${d.getDate()}.</span>${di.length ? `<span class="pl-sum">${di.length}</span>` : ''}</div>
         <div class="pl-bloecke">${di.map(fristItem).join('')}</div></div>`;
     }
-    const wb = derWoche(ws);
-    // Eingeklappt bleiben nur die Tagesköpfe (Datum, Summe bzw. Anzahl) – in den Workplan ziehen geht weiterhin
-    plan = `<div class="pd-block ${zu('plan') ? 'zu' : ''}">${titelZelle('Workplan', 'plan')}<div class="pl-woche pd-woche pd-mitte">${pz}</div>${summe(wsum, 'in dieser Woche')}</div>`;
-    fristen = `<div class="pd-block ${zu('frist') ? 'zu' : ''}">${titelZelle('Deadlines', 'frist')}<div class="pd-mitte">${wb.length && !zu('frist') ? `<div class="pd-band">${wb.map(t => fristChip(t, `KW ${kw(ws)}`)).join('')}</div>` : ''}<div class="pl-woche pd-woche">${fz}</div></div>${ganz()}</div>`;
+    const wb = derWoche(ws); fanz += wb.length; psum = wsum;
+    plan = `<div class="pd-block">${titelZelle('Workplan', 'plan')}<div class="pl-woche pd-woche pd-mitte">${pz}</div>${summe(wsum, 'in dieser Woche')}</div>`;
+    fristen = `<div class="pd-block">${titelZelle('Deadlines', 'frist')}<div class="pd-mitte">${wb.length ? `<div class="pd-band">${wb.map(t => fristChip(t, `KW ${kw(ws)}`)).join('')}</div>` : ''}<div class="pl-woche pd-woche">${fz}</div></div>${ganz()}</div>`;
   }
-  const kopf = `<div class="cal-head pl-head"><h2>${titel}</h2>
+  // Umschalter: welche Kalenderzeilen zu sehen sind – jede für sich; daneben die Summe des Zeitraums
+  const zeitraum = S.planArt === 'monat' ? 'in diesem Monat' : 'in dieser Woche';
+  const schalter = (k, txt, wert, lang) => `<button class="${zu(k) ? '' : 'on'}" data-act="pd-zu" data-v="${k}" aria-pressed="${!zu(k)}" title="${txt} ${zu(k) ? 'einblenden' : 'ausblenden'} · ${lang}"><i class="pd-zk"></i>${txt}${wert ? `<span class="pd-zw">${wert}</span>` : ''}</button>`;
+  const zeilen = `<div class="seg pd-zeilen" role="group" aria-label="Kalenderzeilen">
+      ${schalter('plan', 'Workplan', psum ? minKurz(psum) : '', psum ? `${minTxt(psum)} geplant ${zeitraum}` : `nichts geplant ${zeitraum}`)}
+      ${schalter('frist', 'Deadlines', fanz || '', `${fanz || 'keine'} ${fanz === 1 ? 'Deadline' : 'Deadlines'} ${zeitraum}`)}</div>`;
+  const kopf = `<div class="cal-head pl-head"><h2>${titel}</h2>${zeilen}
       ${seg('planArt', [['woche', 'Woche'], ['monat', 'Monat']]).replace(/data-act="set" data-k="planArt"/g, 'data-act="pl-art"')}
       <button class="icon-btn" data-act="pl-nav" data-v="-1" aria-label="Zurück">${ic('chevL')}</button><button class="btn btn-g btn-s" data-act="pl-heute">Heute</button><button class="icon-btn" data-act="pl-nav" data-v="1" aria-label="Weiter">${ic('chevR')}</button></div>`;
   const leiste = `<div class="dl-leiste">${sel ? `<button class="btn btn-t btn-s" data-act="cal-clear">${ic('close')}Auswahl aufheben</button>` : ''}
-      <span class="lg-hint">${mob ? 'Deadline-Tag antippen: steht in der Liste zuerst.' : 'To-do in den Workplan ziehen, um es einzuplanen · Deadline-Tag anklicken: steht in der Liste zuerst'}</span></div>`;
-  return kopf + plan + fristen + leiste;
+      <span class="lg-hint">${[!zu('plan') && !mob && 'To-do in den Workplan ziehen, um es einzuplanen', !zu('frist') && (mob ? 'Deadline-Tag antippen: steht in der Liste zuerst' : 'Deadline-Tag anklicken: steht in der Liste zuerst')].filter(Boolean).join(' · ')}</span></div>`;
+  return kopf + (zu('plan') ? '' : plan) + (zu('frist') ? '' : fristen) + (sel || !zu('plan') || !zu('frist') ? leiste : '');
 }
 function viewPlanung(){
   const mob = isMobile(), sel = S.calSel;
