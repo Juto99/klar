@@ -462,6 +462,27 @@ body.pl-ziehen,body.pl-ziehen *{cursor:grabbing!important;user-select:none!impor
 .dl-wband .dl-chip{flex:0 1 auto;height:22px;font-size:12px}
 .pl-monat .dl-wband + .pl-mtag{border-left:0}
 .dl-leiste{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0 18px;font-size:12px}
+/* Plan and Do: zwei Kalenderzeilen mit senkrechtem Titel, fester Kopf */
+.pd-kopf{position:sticky;top:0;z-index:8;background:var(--surface);padding-top:6px;box-shadow:0 10px 12px -14px rgba(20,24,33,.35)}
+.pd-kopf.frei{position:static;box-shadow:none}
+.pd-kopf .cols{position:relative;top:auto;margin-bottom:4px}
+.pd-kopf .filterbar{margin-top:12px}
+.pd-block{display:grid;grid-template-columns:30px minmax(0,1fr) 34px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:8px}
+.pd-block .pl-woche,.pd-block .az-cal{border-radius:0;box-shadow:none}
+.pd-mitte{min-width:0}
+.pd-titel{display:flex;align-items:center;justify-content:center;background:var(--surface-2);border-right:1px solid var(--line);color:var(--text-2);font-size:12px;font-weight:650;letter-spacing:.05em}
+.pd-titel span,.pd-rand span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.pd-rand{display:flex;align-items:center;justify-content:center;background:var(--surface-2);border-left:1px solid var(--line);color:var(--sel-line);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.pd-block .dl-ganz{border-left:1px solid var(--line)}
+.pd-woche .pl-tag{min-height:218px}
+.pd-band{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.pd-band .dl-chip{height:22px;font-size:12px}
+.pd-kopf .dl-leiste{margin:4px 0 0}
+/* Liste: geplante Stunden direkt nach der Tickbox */
+.row-plan{flex:none;width:44px;text-align:right;font-size:12px;font-weight:650;color:var(--sel-line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row-plan.leer{color:var(--text-3);font-weight:400}
+.row[data-pl-drag]{cursor:grab}
+.pl-add-d{align-self:flex-start;margin-top:2px}
 /* Deadlines: Spalte „Ganze Woche“ / „Ganzer Monat“ im Kalender */
 .dl-woche{grid-template-columns:repeat(7,minmax(0,1fr)) 34px}
 .dl-monat{display:grid;grid-template-columns:minmax(0,1fr) 34px}
@@ -481,10 +502,6 @@ body.pl-ziehen,body.pl-ziehen *{cursor:grabbing!important;user-select:none!impor
 .pl-frist.over{color:var(--danger)}
 .pl-frist.over svg.i{color:var(--danger)}
 .pl-frist.leer{color:var(--text-3)}
-/* Wochenkalender bleibt beim Scrollen durch die Liste oben stehen – so ist das Ziel beim Ziehen immer sichtbar */
-@media (min-width:761px) and (min-height:760px){
-  .pl-kal.woche{position:sticky;top:-28px;z-index:6;background:var(--surface);padding:28px 0 8px;margin-top:-24px}
-}
 .sec-over h3{color:var(--danger)}
 .sec-today h3{color:var(--accent)}
 .sec-tomorrow h3{color:var(--text)}
@@ -921,6 +938,14 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
   .pl-msum{font-size:10.5px;margin-left:0}
   .pl-mk{flex-direction:column;align-items:flex-start;gap:1px}
   .pl-frist{min-width:0;font-size:12px}
+  .pd-block{grid-template-columns:1fr}
+  .pd-titel{border-right:0;border-bottom:1px solid var(--line);padding:7px 0}
+  .pd-titel span,.pd-rand span{writing-mode:horizontal-tb;transform:none}
+  .pd-rand{border-left:0;border-top:1px solid var(--line);padding:8px 0}
+  .pd-rand:empty,.pd-rand:has(span:empty){display:none}
+  .pd-block .dl-ganz{border-left:0}
+  .pd-woche .pl-tag{min-height:0}
+  .row-plan{width:34px;font-size:11px}
   .pl-frist svg.i{display:none}
   .dl-ganz{padding:10px 0;border-left:0;border-top:1px solid var(--line)}
   .dl-ganz span{writing-mode:horizontal-tb;transform:none}
@@ -995,7 +1020,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 
 <script>
 'use strict';
-const APP_VERSION = 'v78';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
+const APP_VERSION = 'v79';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
 
 /* ============ Datum ============ */
 const DAY = 864e5;
@@ -1340,7 +1365,7 @@ function relTime(ts){
 
 /* ============ Zustand ============ */
 const S = {
-  view:'deadlines', sel:null, calMonth:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), calDay:iso(TODAY),
+  view:'planung', sel:null, calMonth:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), calDay:iso(TODAY),
   calSel:null,                                   // im Deadlines-Kalender gewählter Tag/Woche/Monat
   dlArt:'monat', dlWoche:THIS_MON,                 // Termine: Kalender als Woche oder Monat
   planArt:'woche', planWoche:THIS_MON, planMonat:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), planTag:iso(TODAY),
@@ -1355,7 +1380,7 @@ let undo = null;
 
 /* ============ Bausteine ============ */
 /* Suche: Treffer sichtbar machen. Aktiv nur dort, wo die Suche auch filtert (Empfehlungen). */
-const suchBegriff = () => (GRUPPEN[S.view] || S.view === 'recs' || S.view === 'planung' ? S.q.trim() : '');
+const suchBegriff = () => (GRUPPEN[S.view] ? S.q.trim() : '');
 // Gemeinsamer Suchfilter: Titel, Beschreibung, Kontext, Personen, Projekt, Kategorie
 function sucheFilter(list){
   const q = S.q.trim().toLowerCase(); if (!q) return list;
@@ -1432,7 +1457,7 @@ const projPct = list => list.length ? Math.round(list.reduce((sum, t) => sum + p
 
 /* Spaltenbreiten der Liste – vom Nutzer einstellbar, gespeichert auf diesem Gerät. */
 const SPALTEN_STD = { flag:22, pct:40, due:94, proj:124, people:56, note:150 };
-const SPALTEN_LABEL = { flag:'Kennzeichen je Symbol', pct:'Fortschritt', due:'Frist', proj:'Projekt', people:'Personen', note:'Notiz (Suche & Empfehlungen)' };
+const SPALTEN_LABEL = { flag:'Kennzeichen je Symbol', pct:'Fortschritt', due:'Frist', proj:'Projekt', people:'Personen', note:'Notiz (Suche)' };
 const SPALTEN_MAX = { flag:48, pct:70, due:180, proj:260, people:140, note:320 };
 let SPALTEN = { ...SPALTEN_STD };
 function spaltenLaden(){
@@ -1499,12 +1524,14 @@ function rowHTML(t, o = {}){
   const pct = done ? 0 : progOf(t);
   const bar = pct ? `<i class="rowprog" style="--p:${pct}%;--c:${areaColor(a) || 'var(--accent)'}" aria-hidden="true"></i>` : '';
   const pctTxt = `<span class="row-pct"${pct ? ` title="${pct} % erledigt"` : ''}>${pct ? pct + ' %' : ''}</span>`;
+  const planSum = o.planSp ? planAbHeute(t).reduce((a, p) => a + p.min, 0) : 0;
+  const planSp = o.planSp ? `<span class="row-plan ${planSum ? '' : 'leer'}"${planSum ? ` title="${esc(planAbHeute(t).sort((a, b) => a.tag.localeCompare(b.tag)).map(p => `${tagTxt(p.tag)}${p.von ? ' ' + planZeit(p) : ''}: ${minTxt(p.min)}`).join(' · '))}"` : ''}>${planSum ? minKurz(planSum) : '–'}</span>` : '';
   const del = o.del ? `<button class="icon-btn rowdel" data-act="row-del" data-id="${t.id}" title="Löschen" aria-label="To-do löschen">${ic('trash')}</button>` : '';
-  return `<div class="swipe" data-swipe="${t.id}"><div class="swipe-act"><button data-act="swipe-del" data-id="${t.id}">${ic('trash')}Löschen</button></div><div class="row ${done ? 'is-done' : ''} ${S.sel === t.id ? 'is-sel' : ''} ${t.timerStart ? 'is-fokus' : ''}" data-act="open" data-id="${t.id}">
-    <button class="check ${done ? 'on' : ''}" style="--c:${areaColor(a)}" data-act="check" data-id="${t.id}" aria-label="${done ? 'Wieder öffnen' : 'Als erledigt markieren'}"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.5 3.5 7.5-8"/></svg></button>${park}
+  return `<div class="swipe" data-swipe="${t.id}"><div class="swipe-act"><button data-act="swipe-del" data-id="${t.id}">${ic('trash')}Löschen</button></div><div class="row ${done ? 'is-done' : ''} ${S.sel === t.id ? 'is-sel' : ''} ${t.timerStart ? 'is-fokus' : ''}" data-act="open" data-id="${t.id}"${o.ziehen ? ' data-pl-drag' : ''}>
+    <button class="check ${done ? 'on' : ''}" style="--c:${areaColor(a)}" data-act="check" data-id="${t.id}" aria-label="${done ? 'Wieder öffnen' : 'Als erledigt markieren'}"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.5 3.5 7.5-8"/></svg></button>${planSp}
     <span class="row-title" title="${esc(t.title)}">${bar}<span class="tt">${o.rang ? `<span class="rnum">${o.rang}</span>` : ''}${hl(t.title)}</span></span>
     ${pctTxt}
-    ${flags}${dueSp}${o.right ? `<span class="row-extra">${o.right}</span>` : ''}${del}${move}${notiz}${projSp}${peopleSp}
+    ${flags}${dueSp}${o.right ? `<span class="row-extra">${o.right}</span>` : ''}${del}${move}${notiz}${projSp}${peopleSp}${park}
   </div></div>`;
 }
 let LAST_GROUPS = [];
@@ -1518,7 +1545,7 @@ function groupsHTML(groups, o = {}){
   // Die Kopfleiste passt nur zu Listen im Standardraster – eine eigene rechte Spalte (Erledigt, Archiv) hat ihre eigene Breite.
   const erstes = groups.flatMap(g => g.items)[0];
   const probe = (o.rowOpts && erstes) ? o.rowOpts(erstes) : {};
-  const leiste = spaltenLeiste();
+  const leiste = o.ohneLeiste ? '' : spaltenLeiste();
   return html ? leiste + html : `<div class="empty">${o.empty || 'Hier ist gerade nichts offen.'}</div>`;
 }
 // Kopfleiste über der Liste: beschriftet die Spalten und trägt die Griffe zum Breiterziehen.
@@ -1540,7 +1567,7 @@ function leisteAusrichten(){
   if (!bar) return;
   const row = document.querySelector('#main .row');
   if (!row){ bar.innerHTML = ''; bar.dataset.sig = ''; return; }
-  const felder = [['.row-title', null, 'To-do', 'Titel'], ...LEISTE_SPALTEN]
+  const felder = [['.row-plan', null, 'Plan', 'Geplante Stunden ab heute'], ['.row-title', null, 'To-do', 'Titel'], ...LEISTE_SPALTEN]
     .map(([sel, key, label, lang]) => [sel, key, label, row.querySelector(sel), lang])
     .filter(([, , , el]) => el && el.getBoundingClientRect().width);
   const sig = felder.map(f => f[0]).join('|');
@@ -1548,7 +1575,7 @@ function leisteAusrichten(){
   // beim Ziehen den Griff unter dem Zeiger weg.
   if (bar.dataset.sig !== sig){
     bar.innerHTML = felder.map(([sel, key, label, , lang]) => {
-      const aus = ['.row-pct', '.row-proj', '.row-people'].includes(sel) ? 'r' : sel.startsWith('.col-') ? 'm' : '';
+      const aus = ['.row-pct', '.row-proj', '.row-people', '.row-plan'].includes(sel) ? 'r' : sel.startsWith('.col-') ? 'm' : '';
       return `<span class="c-lab ${aus}" data-lab="${sel}" title="${lang}">${label}</span>` +
         (key ? `<span class="cgrip" data-cgrip="${key}" title="Spaltenbreite ziehen – Doppelklick setzt zurück"></span>` : '');
     }).join('');
@@ -1592,8 +1619,8 @@ function renderSidebar(){
     <div class="brand"><div class="brand-txt"><span class="brand-name"><span class="logo"><svg viewBox="0 0 24 24">${ICONS.check}</svg></span><span class="brand-wort">Brain<span class="brand-72">72</span></span><span class="brand-app">ToDo</span></span><span class="brand-tag">copyright THS 2026</span></div></div>
     <label class="search ${S.q ? 'on' : ''}">${ic('search')}<input id="sbq" placeholder="Suchen" value="${esc(S.q)}" aria-label="To-dos durchsuchen" enterkeyhint="search">${S.q ? `<button class="sq-x" data-act="q-clear" aria-label="Suche leeren" title="Suche leeren">${ic('close')}</button>` : ''}</label>
     ${S.q.trim() ? `<button class="switch2 sq-sw ${S.qDone ? 'on' : ''}" data-act="q-done" aria-pressed="${S.qDone}"><span class="sw2"></span>auch Erledigte</button>` : ''}
-    <div class="tiles"><button class="tile tile-new" data-act="assist-capture">${ic('plus')}<span class="tile-l">Neues To-do anlegen</span></button>${tile('inbox', 'inbox', 'Eingang', cnt.inbox)}${tile('deadlines', 'cal', 'Deadlines', cnt.mitFrist)}${tile('planung', 'plan', 'Plan', cnt.planHeute ? minKurz(cnt.planHeute) : '')}${tile('recs', 'spark', 'Empfehlungen', cnt.all)}${tile('analyse', 'chart', 'Analyse', '')}</div>
-    <div class="sb-group">${item('done', 'Erledigt', T.filter(t => t.status === 'done').length, ic('done'))}${item('archive', 'Archiv', T.filter(t => t.status === 'archived').length, ic('archive'))}${item('parked', 'Parkliste', T.filter(t => t.status === 'parked').length, ic('pause'))}${item('settings', 'Einstellungen', '', ic('gear'))}</div>
+    <div class="tiles"><button class="tile tile-new" data-act="assist-capture">${ic('plus')}<span class="tile-l">Neues To-do anlegen</span></button>${tile('inbox', 'inbox', 'Inbox', cnt.inbox)}${tile('planung', 'plan', 'Plan and Do', cnt.planHeute ? minKurz(cnt.planHeute) : '')}${tile('analyse', 'chart', 'Analyze', '')}</div>
+    <div class="sb-group">${item('done', 'Done', T.filter(t => t.status === 'done').length, ic('done'))}${item('archive', 'Archive', T.filter(t => t.status === 'archived').length, ic('archive'))}${item('parked', 'Parking lot', T.filter(t => t.status === 'parked').length, ic('pause'))}${item('settings', 'Settings', '', ic('gear'))}</div>
     <div class="sb-foot">
       <div class="sync"><i class="dot" style="--c:${syncCol}"></i><span>${syncTxt}</span>${syncBtn}<span class="ver" title="Laufende Fassung – Einstellungen → Fassung lädt die neueste">${APP_VERSION}</span></div>
       ${themeSeg()}
@@ -1605,7 +1632,7 @@ const themeSeg = () => `<div class="seg" role="group" aria-label="Darstellung">$
 const MOBIL_MQ = '(max-width:760px), (max-height:520px) and (pointer:coarse)';
 const isMobile = () => matchMedia(MOBIL_MQ).matches;
 // Listenseiten: dort gelten Suche, Spaltenleiste und Tagesauswahl
-const GRUPPEN = { deadlines:['Deadlines', 'due'] };
+const GRUPPEN = { planung:['Plan and Do', 'due'] };
 // Laufende Woche im Kalenderraster – steht auf jeder Listenseite an derselben Stelle.
 // Filterzeile mit Beschriftung – auf allen Listenseiten gleich
 function filterLeiste(o = {}){
@@ -1681,77 +1708,101 @@ function auswahlTitel(){
   if (sel.art === 'week'){ const a = P(sel.wert), b = addD(a, 6); return `KW ${kw(a)} · ${a.getDate()}. ${MON[a.getMonth()]} – ${b.getDate()}. ${MON[b.getMonth()]}`; }
   return longDate(P(sel.wert));
 }
-// Deadlines: oben der Kalender (Woche oder Monat, wie im Plan), darunter Filter und die Liste nach Frist.
-// Ein angeklickter Tag (oder Woche/Monat) steht in der Liste zuerst, danach Überfällig, Heute, Morgen …
+// Plan and Do: oben zwei Kalenderzeilen – Workplan (geplante Arbeitszeit) und Deadlines (Fristen der To-dos) –,
+// darunter die Filter; dieser Kopf bleibt beim Scrollen stehen. Darunter die To-dos nach Frist, mit geplanten Stunden.
 function fristItem(t){
   const d = dueLabel(t);
   return `<button class="dl-item ${t.status === 'done' ? 'done' : ''} ${d.cls === 'over' ? 'over' : ''} ${S.sel === t.id ? 'is-sel' : ''}" data-act="open" data-id="${t.id}" title="${esc(t.title)}${t.due?.type === 'month' ? ' · Monatsfrist' : ''}"><i class="dot" style="--c:${areaColor(areaOf(t))}"></i><span class="dl-it">${esc(t.title)}</span></button>`;
 }
 const fristChip = (t, vor = '') => `<button class="dl-chip ${t.status === 'done' ? 'done' : ''} ${S.sel === t.id ? 'is-sel' : ''}" data-act="open" data-id="${t.id}" style="--c:${areaColor(areaOf(t))}" title="${esc(t.title)}"><i class="dot"></i>${vor ? `<span class="dl-cv">${vor}</span>` : ''}<span class="dl-it">${esc(t.title)}</span></button>`;
-function termineKalender(vis){
-  const mob = isMobile(), sel = S.calSel, heuteIso = iso(TODAY);
+const planAbHeute = t => plaene(t).filter(p => p.tag >= iso(TODAY));
+function planKalender(vis){
+  const mob = isMobile(), heuteIso = iso(TODAY), sel = S.calSel;
   // Monatsfristen stehen am letzten Tag ihres Monats, nach den Tagesfristen
-  const amTag = d => vis.filter(t => (t.due?.type === 'day' && same(P(t.due.date), d)) || (t.due?.type === 'month' && same(monatsEnde(t.due.month), d)))
+  const fristenAm = d => vis.filter(t => (t.due.type === 'day' && same(P(t.due.date), d)) || (t.due.type === 'month' && same(monatsEnde(t.due.month), d)))
     .sort((a, b) => (a.due.type === 'month') - (b.due.type === 'month') || a.title.localeCompare(b.title, 'de'));
-  const derWoche = ws => vis.filter(t => t.due?.type === 'week' && same(P(t.due.start), ws));
+  const derWoche = ws => vis.filter(t => t.due.type === 'week' && same(P(t.due.start), ws));
+  const lastBalken = sum => `<span class="pl-last ${sum > PLAN_ZIEL ? 'voll' : ''}"><i style="width:${Math.min(100, Math.round(sum / PLAN_ZIEL * 100))}%"></i></span>`;
   const tagSel = tag => sel?.art === 'day' && sel.wert === tag;
-  let titel, raster, band, periode;
+  const titelZelle = txt => `<div class="pd-titel"><span>${txt}</span></div>`;
+  const summe = (min, wofuer) => `<div class="pd-rand" title="Geplant ${wofuer}${min ? ': ' + minTxt(min) : ''}"><span>${min ? minKurz(min) : ''}</span></div>`;
+  let titel, plan, fristen, periode;
   const ganz = () => { const an = sel?.art === periode.art && sel.wert === periode.wert;
-    return `<button class="dl-ganz ${an ? 'sel' : ''}" data-act="${periode.art === 'week' ? 'cal-week' : 'cal-month'}" data-d="${periode.wert}" aria-pressed="${an}" title="${periode.txt} auswählen"><span>${periode.txt}</span></button>`; };
-  if (S.dlArt === 'woche'){
-    const ws = S.dlWoche, we = addD(ws, 6);
-    titel = `KW ${kw(ws)} <span class="pl-sp">${ws.getDate()}. ${ws.getMonth() !== we.getMonth() ? MON[ws.getMonth()] + ' ' : ''}– ${we.getDate()}. ${MON[we.getMonth()]}</span>`;
-    periode = { art:'week', wert:iso(ws), txt:'Ganze Woche' };
-    band = derWoche(ws).map(t => fristChip(t, `KW ${kw(ws)}`));
-    let spalten = '';
-    for (let i = 0; i < 7; i++){
-      const d = addD(ws, i), tag = iso(d), di = amTag(d);
-      spalten += `<div class="pl-tag dl-tag ${i >= 5 ? 'we' : ''} ${tag === heuteIso ? 'heute' : ''} ${tagSel(tag) ? 'sel' : ''} ${d < TODAY ? 'vorbei' : ''}" data-act="cal-day" data-d="${tag}">
-        <div class="pl-tk"><span class="pl-wd">${WD[d.getDay()]}</span><span class="pl-dn">${d.getDate()}.</span>${di.length ? `<span class="pl-sum">${di.length}</span>` : ''}</div>
-        <div class="pl-bloecke">${di.map(fristItem).join('')}</div></div>`;
-    }
-    raster = `<div class="pl-woche dl-woche">${spalten}${ganz()}</div>`;
-  } else {
-    const m = S.calMonth, erster = new Date(m.getFullYear(), m.getMonth(), 1), letzter = new Date(m.getFullYear(), m.getMonth() + 1, 0);
+    return `<button class="dl-ganz ${an ? 'sel' : ''}" data-act="${periode.art === 'week' ? 'cal-week' : 'cal-month'}" data-d="${periode.wert}" aria-pressed="${an}" title="${periode.txt} auswählen – deren Deadlines stehen in der Liste zuerst"><span>${periode.txt}</span></button>`; };
+  if (S.planArt === 'monat'){
+    const m = S.planMonat, erster = new Date(m.getFullYear(), m.getMonth(), 1), letzter = new Date(m.getFullYear(), m.getMonth() + 1, 0);
     titel = `${MON[m.getMonth()]} ${m.getFullYear()}`;
     periode = { art:'month', wert:monthKey(erster), txt:'Ganzer Monat' };
-    band = [];
-    let wochen = '';
+    const dow = `<div class="az-dow">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span>${x}</span>`).join('')}</div>`;
+    let planW = '', fristW = '', msum = 0;
     for (let ws = mondayOf(erster); ws <= letzter; ws = addD(ws, 7)){
-      const wb = derWoche(ws);
-      const wband = wb.length ? `<div class="dl-wband ${sel?.art === 'week' && sel.wert === iso(ws) ? 'sel' : ''}" data-act="cal-week" data-d="${iso(ws)}" title="Ganze Woche wählen"><span class="dl-kw">KW ${kw(ws)}</span>${wb.map(t => fristChip(t)).join('')}</div>` : '';
-      let zellen = '';
+      let pz = '', fz = '';
       for (let i = 0; i < 7; i++){
-        const d = addD(ws, i), tag = iso(d), aus = d.getMonth() !== m.getMonth(), di = aus ? [] : amTag(d);
-        zellen += `<div class="pl-mtag ${i >= 5 ? 'we' : ''} ${aus ? 'aus' : ''} ${tag === heuteIso ? 'heute' : ''} ${tagSel(tag) ? 'sel' : ''}" ${aus ? '' : `data-act="cal-day" data-d="${tag}"`}>
+        const d = addD(ws, i), tag = iso(d), aus = d.getMonth() !== m.getMonth();
+        const e = aus ? [] : planAm(tag), sum = e.reduce((a, x) => a + x.p.min, 0), di = aus ? [] : fristenAm(d);
+        msum += sum;
+        const kl = `${i >= 5 ? 'we' : ''} ${aus ? 'aus' : ''} ${tag === heuteIso ? 'heute' : ''}`;
+        pz += `<div class="pl-mtag ${kl} ${tag === S.planTag ? 'sel' : ''}" ${aus ? '' : `data-plan-tag="${tag}" data-act="pl-tag" data-d="${tag}"`}>
+          <span class="pl-mk"><span class="az-dn">${d.getDate()}</span>${sum ? `<span class="pl-msum">${minKurz(sum)}</span>` : ''}</span>
+          ${mob ? (e.length ? `<span class="pl-punkte">${e.slice(0, 4).map(x => `<i class="dot" style="--c:${areaColor(areaOf(x.t))}"></i>`).join('')}</span>` : '')
+                : e.slice(0, 3).map(x => planBlock(x.t, x.p, 'monat')).join('') + (e.length > 3 ? `<span class="az-mehr">+${e.length - 3}</span>` : '')}</div>`;
+        fz += `<div class="pl-mtag ${kl} ${tagSel(tag) ? 'sel' : ''}" ${aus ? '' : `data-act="cal-day" data-d="${tag}"`}>
           <span class="pl-mk"><span class="az-dn">${d.getDate()}</span></span>
           ${mob ? (di.length ? `<span class="pl-punkte">${di.slice(0, 4).map(t => `<i class="dot" style="--c:${areaColor(areaOf(t))}"></i>`).join('')}</span>` : '')
                 : di.slice(0, 3).map(fristItem).join('') + (di.length > 3 ? `<span class="az-mehr">+${di.length - 3}</span>` : '')}</div>`;
       }
-      wochen += `<div class="az-woche">${wband}${zellen}</div>`;
+      const wb = derWoche(ws);
+      const wband = wb.length ? `<div class="dl-wband ${sel?.art === 'week' && sel.wert === iso(ws) ? 'sel' : ''}" data-act="cal-week" data-d="${iso(ws)}" title="Ganze Woche wählen"><span class="dl-kw">KW ${kw(ws)}</span>${wb.map(t => fristChip(t)).join('')}</div>` : '';
+      planW += `<div class="az-woche">${pz}</div>`;
+      fristW += `<div class="az-woche">${wband}${fz}</div>`;
     }
-    raster = `<div class="az-cal pl-monat dl-monat"><div class="dl-mgrid"><div class="az-dow">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span>${x}</span>`).join('')}</div>${wochen}</div>${ganz()}</div>`;
+    plan = `<div class="pd-block">${titelZelle('Workplan')}<div class="az-cal pl-monat pd-mitte">${dow}${planW}</div>${summe(msum, 'in diesem Monat')}</div>`;
+    fristen = `<div class="pd-block">${titelZelle('Deadlines')}<div class="az-cal pl-monat pd-mitte">${dow}${fristW}</div>${ganz()}</div>`;
+  } else {
+    const ws = S.planWoche, we = addD(ws, 6);
+    titel = `KW ${kw(ws)} <span class="pl-sp">${ws.getDate()}. ${ws.getMonth() !== we.getMonth() ? MON[ws.getMonth()] + ' ' : ''}– ${we.getDate()}. ${MON[we.getMonth()]}</span>`;
+    periode = { art:'week', wert:iso(ws), txt:'Ganze Woche' };
+    let pz = '', fz = '', wsum = 0;
+    for (let i = 0; i < 7; i++){
+      const d = addD(ws, i), tag = iso(d), e = planAm(tag), sum = e.reduce((a, x) => a + x.p.min, 0), di = fristenAm(d);
+      wsum += sum;
+      const kl = `${i >= 5 ? 'we' : ''} ${tag === heuteIso ? 'heute' : ''} ${d < TODAY ? 'vorbei' : ''}`;
+      pz += `<div class="pl-tag ${kl} ${tag === S.planTag ? 'sel' : ''}" data-plan-tag="${tag}" data-act="pl-tag" data-d="${tag}">
+        <div class="pl-tk"><span class="pl-wd">${WD[d.getDay()]}</span><span class="pl-dn">${d.getDate()}.</span><span class="pl-sum">${sum ? minKurz(sum) : ''}</span></div>
+        ${lastBalken(sum)}
+        <div class="pl-bloecke">${e.map(x => planBlock(x.t, x.p)).join('') || `<span class="pl-leer">${mob ? 'frei' : 'hierher ziehen'}</span>`}</div></div>`;
+      fz += `<div class="pl-tag dl-tag ${kl} ${tagSel(tag) ? 'sel' : ''}" data-act="cal-day" data-d="${tag}">
+        <div class="pl-tk"><span class="pl-wd">${WD[d.getDay()]}</span><span class="pl-dn">${d.getDate()}.</span>${di.length ? `<span class="pl-sum">${di.length}</span>` : ''}</div>
+        <div class="pl-bloecke">${di.map(fristItem).join('')}</div></div>`;
+    }
+    const wb = derWoche(ws);
+    plan = `<div class="pd-block">${titelZelle('Workplan')}<div class="pl-woche pd-woche pd-mitte">${pz}</div>${summe(wsum, 'in dieser Woche')}</div>`;
+    fristen = `<div class="pd-block">${titelZelle('Deadlines')}<div class="pd-mitte">${wb.length ? `<div class="pd-band">${wb.map(t => fristChip(t, `KW ${kw(ws)}`)).join('')}</div>` : ''}<div class="pl-woche pd-woche">${fz}</div></div>${ganz()}</div>`;
   }
   const kopf = `<div class="cal-head pl-head"><h2>${titel}</h2>
-      ${seg('dlArt', [['woche', 'Woche'], ['monat', 'Monat']]).replace(/data-act="set" data-k="dlArt"/g, 'data-act="dl-art"')}
-      <button class="icon-btn" data-act="cal-prev" aria-label="Zurück">${ic('chevL')}</button><button class="btn btn-g btn-s" data-act="cal-today">Heute</button><button class="icon-btn" data-act="cal-next" aria-label="Weiter">${ic('chevR')}</button></div>`;
-  const leiste = `<div class="dl-leiste">${sel ? `<button class="btn btn-t btn-s" data-act="cal-clear">${ic('close')}Auswahl aufheben</button>` : ''}<span class="lg-hint">Tag anklicken: steht in der Liste zuerst</span></div>`;
-  return `<div class="dl-kal">${kopf}${band.length ? `<div class="dl-band">${band.join('')}</div>` : ''}${raster}${leiste}</div>`;
+      ${seg('planArt', [['woche', 'Woche'], ['monat', 'Monat']]).replace(/data-act="set" data-k="planArt"/g, 'data-act="pl-art"')}
+      <button class="icon-btn" data-act="pl-nav" data-v="-1" aria-label="Zurück">${ic('chevL')}</button><button class="btn btn-g btn-s" data-act="pl-heute">Heute</button><button class="icon-btn" data-act="pl-nav" data-v="1" aria-label="Weiter">${ic('chevR')}</button></div>`;
+  const leiste = `<div class="dl-leiste">${sel ? `<button class="btn btn-t btn-s" data-act="cal-clear">${ic('close')}Auswahl aufheben</button>` : ''}
+      <span class="lg-hint">${mob ? 'Deadline-Tag antippen: steht in der Liste zuerst.' : 'To-do in den Workplan ziehen, um es einzuplanen · Deadline-Tag anklicken: steht in der Liste zuerst'}</span></div>`;
+  return kopf + plan + fristen + leiste;
 }
-function viewDeadlines(){
+function viewPlanung(){
   const mob = isMobile(), sel = S.calSel;
+  planTagAnpassen();
   const basis = filterBasis(T.filter(t => isOpen(t) || (S.qDone && t.status === 'done')));
-  const kalender = termineKalender(basis.filter(t => t.due));
+  const kalender = planKalender(basis.filter(t => t.due));
   // Projektfortschritt, wenn auf ein Projekt gefiltert ist
   const pr = S.proj !== 'all' ? projById(S.proj) : null;
   const projInfo = pr ? (() => { const alle = T.filter(t => t.project === pr.id), pct = projPct(alle);
     return `<div class="hdr-prog"><span class="prog" style="--c:${areaColor(pr.area)}"><i style="width:${pct}%"></i></span><span class="prog-l">${pct} %</span><span class="muted">${esc(pr.name)} · Fortschritt über alle To-dos</span></div>`; })() : '';
-  // Liste
+  // Liste: jede Zeile zeigt die ab heute geplanten Stunden und lässt sich in den Workplan ziehen
+  const zeilenOpt = t => ({ ...(t.status === 'done' ? { noPark:true } : {}), planSp:true, ziehen:true });
   const offen = basis.filter(isOpen);
   const fertig = basis.filter(t => t.status === 'done').sort((a, b) => String(b.doneAt || '').localeCompare(String(a.doneAt || '')));
-  const erledigtBlock = fertig.length
+  const gegliedert = S.gruppe === 'pers' || S.gruppe === 'proj';
+  const erledigtBlock = fertig.length && !gegliedert
     ? `<div class="sec sec-done"><h3>Erledigt</h3><span class="n">${fertig.length}</span></div>
-       <div>${fertig.map(t => rowHTML(t, { noPark:true })).join('')}</div>`
+       <div>${fertig.map(t => rowHTML(t, zeilenOpt(t))).join('')}</div>`
     : '';
   let body;
   if (S.allView === 'grid'){
@@ -1760,9 +1811,7 @@ function viewDeadlines(){
     const order = { day:0, week:1, month:2 };
     const rest = sel ? offen.filter(t => !inAuswahl(t)) : offen;
     const leerTxt = !sel ? '' : sel.art === 'month' ? 'In diesem Monat ist nichts fällig.' : sel.art === 'week' ? 'In dieser Woche ist nichts fällig.' : 'An diesem Tag ist nichts fällig.';
-    // Nach Person oder Projekt gegliedert: Erledigtes steht in der jeweiligen Gruppe (offen zuerst, dann erledigt),
-    // nicht gesammelt am Ende – ein To-do mit zwei Personen erscheint bei beiden.
-    const gegliedert = S.gruppe === 'pers' || S.gruppe === 'proj';
+    // Nach Person oder Projekt gegliedert: Erledigtes steht in der jeweiligen Gruppe (offen zuerst, dann erledigt)
     const mitErledigt = list => (listeGliedern(list) || []).map(g => ({ ...g, items:[...g.items].sort((a, b) => (a.status === 'done') - (b.status === 'done')) }));
     const groups = [
       ...(sel ? [{ title:auswahlTitel(), cls:'sec-auswahl', items:offen.filter(inAuswahl).sort((a, b) => order[a.due.type] - order[b.due.type] || sortByDue(a, b)), leer:leerTxt }] : []),
@@ -1773,10 +1822,19 @@ function viewDeadlines(){
       ? `<div class="empty-big"><strong>Willkommen bei Brain72.</strong>${mob ? 'Tipp unten auf das Mikrofon und sprich dein erstes To-do.' : 'Leg links im Menü dein erstes To-do an.'}</div>`
       : S.q.trim() ? `<div class="empty-big"><strong>Keine Treffer für „${esc(S.q.trim())}“.</strong>Suchbegriff ändern oder leeren.</div>`
       : `<div class="empty-big"><strong>Keine offenen To-dos.</strong>Schön aufgeräumt.</div>`;
-    body = (groups.some(g => g.items.length) ? groupsHTML(groups, { rowOpts: t => t.status === 'done' ? { noPark:true } : {} }) : (fertig.length ? '' : leer)) + (gegliedert ? '' : erledigtBlock) + erledigteTrefferHTML();
+    body = (groups.some(g => g.items.length) ? groupsHTML(groups, { rowOpts:zeilenOpt, ohneLeiste:true }) : (fertig.length ? '' : leer)) + erledigtBlock + erledigteTrefferHTML();
   }
-  return header('Deadlines', esc(longDate(TODAY))) + kalender + filterLeiste() + suchFeld() + projInfo + body;
+  const spalten = S.allView === 'grid' ? '' : spaltenLeiste();
+  return header('Plan and Do', esc(longDate(TODAY))) +
+    `<div class="pd-kopf" id="pd-kopf">${kalender}${filterLeiste()}${suchFeld()}${projInfo}${spalten}</div>` + body;
 }
+// Der Kopf bleibt stehen, solange er nicht mehr als 85 % der Höhe einnimmt (sonst bliebe für die Liste kein Platz)
+function pdFixieren(){
+  const k = document.getElementById('pd-kopf'); if (!k) return;
+  k.classList.remove('frei');
+  if (isMobile() || k.offsetHeight > $('#main').clientHeight * 0.85) k.classList.add('frei');
+}
+addEventListener('resize', pdFixieren);
 
 /* ============ Plan ============
    Geplante Arbeitszeit liegt am To-do unter „plan“: eine Liste von {id, tag:'JJJJ-MM-TT', min, ts, von}.
@@ -1861,73 +1919,12 @@ function planBlock(t, p, art = 'woche'){
   return `<button class="pl-block ${fertig ? 'done' : ''} ${S.sel === t.id ? 'is-sel' : ''}" data-pl-drag data-act="open" data-id="${t.id}" data-pid="${p.id}" title="${esc(t.title)} · ${v != null ? planZeit(p) + ' · ' : ''}${minTxt(p.min)}">
     <i class="dot" style="--c:${areaColor(areaOf(t))}"></i><span class="pl-bt">${esc(t.title)}</span><span class="pl-bm">${mass}</span></button>`;
 }
-function viewPlanung(){
-  const mob = isMobile(), heuteIso = iso(TODAY);
-  planTagAnpassen();
-  const lastBalken = sum => `<span class="pl-last ${sum > PLAN_ZIEL ? 'voll' : ''}"><i style="width:${Math.min(100, Math.round(sum / PLAN_ZIEL * 100))}%"></i></span>`;
-  let titel, raster;
-  if (S.planArt === 'monat'){
-    const m = S.planMonat, erster = new Date(m.getFullYear(), m.getMonth(), 1), letzter = new Date(m.getFullYear(), m.getMonth() + 1, 0);
-    titel = `${MON[m.getMonth()]} ${m.getFullYear()}`;
-    let wochen = '';
-    for (let ws = mondayOf(erster); ws <= letzter; ws = addD(ws, 7)){
-      let zellen = '';
-      for (let i = 0; i < 7; i++){
-        const d = addD(ws, i), tag = iso(d), aus = d.getMonth() !== m.getMonth();
-        const e = aus ? [] : planAm(tag), sum = e.reduce((a, x) => a + x.p.min, 0);
-        zellen += `<div class="pl-mtag ${i >= 5 ? 'we' : ''} ${aus ? 'aus' : ''} ${tag === heuteIso ? 'heute' : ''} ${tag === S.planTag ? 'sel' : ''}" ${aus ? '' : `data-plan-tag="${tag}" data-act="pl-tag" data-d="${tag}"`}>
-          <span class="pl-mk"><span class="az-dn">${d.getDate()}</span>${sum ? `<span class="pl-msum">${minKurz(sum)}</span>` : ''}</span>
-          ${mob ? (e.length ? `<span class="pl-punkte">${e.slice(0, 4).map(x => `<i class="dot" style="--c:${areaColor(areaOf(x.t))}"></i>`).join('')}</span>` : '')
-                : e.slice(0, 3).map(x => planBlock(x.t, x.p, 'monat')).join('') + (e.length > 3 ? `<span class="az-mehr">+${e.length - 3}</span>` : '')}</div>`;
-      }
-      wochen += `<div class="az-woche">${zellen}</div>`;
-    }
-    raster = `<div class="az-cal pl-monat"><div class="az-dow">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span>${x}</span>`).join('')}</div>${wochen}</div>`;
-  } else {
-    const ws = S.planWoche, we = addD(ws, 6);
-    titel = `KW ${kw(ws)} <span class="pl-sp">${ws.getDate()}. ${ws.getMonth() !== we.getMonth() ? MON[ws.getMonth()] + ' ' : ''}– ${we.getDate()}. ${MON[we.getMonth()]}</span>`;
-    let spalten = '';
-    for (let i = 0; i < 7; i++){
-      const d = addD(ws, i), tag = iso(d), e = planAm(tag), sum = e.reduce((a, x) => a + x.p.min, 0);
-      spalten += `<div class="pl-tag ${i >= 5 ? 'we' : ''} ${tag === heuteIso ? 'heute' : ''} ${tag === S.planTag ? 'sel' : ''} ${d < TODAY ? 'vorbei' : ''}" data-plan-tag="${tag}" data-act="pl-tag" data-d="${tag}">
-        <div class="pl-tk"><span class="pl-wd">${WD[d.getDay()]}</span><span class="pl-dn">${d.getDate()}.</span><span class="pl-sum">${sum ? minKurz(sum) : ''}</span></div>
-        ${lastBalken(sum)}
-        <div class="pl-bloecke">${e.map(x => planBlock(x.t, x.p)).join('') || `<span class="pl-leer">${mob ? 'frei' : 'hierher ziehen'}</span>`}</div></div>`;
-    }
-    raster = `<div class="pl-woche">${spalten}</div>`;
-  }
-  const kopf = `<div class="cal-head pl-head"><h2>${titel}</h2>
-      ${seg('planArt', [['woche', 'Woche'], ['monat', 'Monat']]).replace(/data-act="set" data-k="planArt"/g, 'data-act="pl-art"')}
-      <button class="icon-btn" data-act="pl-nav" data-v="-1" aria-label="Zurück">${ic('chevL')}</button><button class="btn btn-g btn-s" data-act="pl-heute">Heute</button><button class="icon-btn" data-act="pl-nav" data-v="1" aria-label="Weiter">${ic('chevR')}</button></div>`;
-
-  // To-dos zum Einplanen, gruppiert wie auf der Seite Deadlines
-  const gd = P(S.planTag);
-  const offen = filterBasis(T.filter(isOpen));
-  const abHeute = t => plaene(t).filter(p => p.tag >= heuteIso);
-  const plusTxt = `${WD[gd.getDay()]} ${gd.getDate()}.`;
-  const zeile = t => {
-    const d = dueLabel(t), kommend = abHeute(t), ksum = kommend.reduce((a, p) => a + p.min, 0);
-    return `<div class="pl-row ${S.sel === t.id ? 'is-sel' : ''} ${t.timerStart ? 'is-fokus' : ''}" data-pl-drag data-id="${t.id}">
-      <span class="pl-grip" title="Ziehen, um einzuplanen">${ic('grip')}</span>
-      <i class="dot" style="--c:${areaColor(areaOf(t))}"></i>
-      <button class="pl-rt" data-act="open" data-id="${t.id}">${hl(t.title)}</button>
-      <span class="pl-frist ${d.txt ? d.cls : 'leer'}" title="${d.txt ? `Deadline: ${esc(d.txt)}${d.k ? ' · ' + d.k : ''}` : 'Keine Deadline'}">${ic('cal')}${d.txt ? esc(d.txt) : 'ohne'}</span>
-      ${ksum ? `<span class="pl-chip" title="${esc(kommend.map(p => `${tagTxt(p.tag)}${p.von ? ' ' + planZeit(p) : ''}: ${minTxt(p.min)}`).join(' · '))}">${minKurz(ksum)} geplant</span>` : ''}
-      <button class="pl-add" data-act="pl-add" data-id="${t.id}" title="Für ${esc(longDate(gd))} einplanen (ohne Uhrzeit)">${ic('plus')}${plusTxt}</button></div>`;
-  };
-  const gruppen = (listeGliedern(offen) || bucketGroups(offen)).filter(g => g.items.length);
-  const liste = gruppen.length
-    ? gruppen.map(g => `<div class="sec ${g.cls || ''}"><h3>${esc(g.title)}</h3><span class="n">${g.items.length}</span></div><div class="pl-liste">${g.items.map(zeile).join('')}</div>`).join('')
-    : `<div class="empty">${S.q.trim() ? `Keine Treffer für „${esc(S.q.trim())}“.` : 'Keine offenen To-dos für diesen Filter.'}</div>`;
-
-  return header('Plan', mob ? 'Wann arbeitest du woran – und wie lange?' : 'Zieh To-dos in einen Tag. Uhrzeit und Dauer legst du im To-do fest.') +
-    `<div class="pl-kal ${S.planArt}">${kopf}${raster}</div>` +
-    `<div class="pl-filter">${filterLeiste({ ohneAnsicht:true, ohneErledigt:true })}${suchFeld()}</div>` + liste;
-}
 // Detailansicht: Einplanungen ab heute mit Uhrzeit, Dauer und Entfernen
 function planInfo(t){
   const k = plaene(t).filter(p => p.tag >= iso(TODAY)).sort((a, b) => a.tag.localeCompare(b.tag) || (planVon(a) ?? 9999) - (planVon(b) ?? 9999));
-  if (!k.length) return '';
+  const offen = isOpen(t);
+  if (!k.length && !offen) return '';
+  const plus = offen ? `<button class="pl-add pl-add-d" data-act="pl-add" data-id="${t.id}" title="Ohne Uhrzeit einplanen – Tag im Workplan wählen">${ic('plus')}${tagTxt(S.planTag)} einplanen</button>` : '';
   const dauerWahl = p => {
     const opts = PLAN_DAUERN.includes(p.min) ? PLAN_DAUERN : [...PLAN_DAUERN, p.min].sort((a, b) => a - b);
     return `<select class="pl-dauer" data-pl-dauer="${p.id}" data-id="${t.id}" aria-label="Geplante Dauer">${opts.map(m => `<option value="${m}"${m === p.min ? ' selected' : ''}>${minTxt(m)}</option>`).join('')}</select>`;
@@ -1936,7 +1933,7 @@ function planInfo(t){
       <span class="pl-dt">${tagTxt(p.tag)}</span>
       <input type="time" class="z-in pl-von" step="900" data-pl-von="${p.id}" data-id="${t.id}" value="${p.von || ''}" aria-label="Beginn" title="Beginn – leer lassen für ohne Uhrzeit">
       ${dauerWahl(p)}
-      <button class="icon-btn pl-weg" data-act="pl-weg" data-id="${t.id}" data-pid="${p.id}" title="Aus dem Plan nehmen" aria-label="Aus dem Plan nehmen">${ic('close')}</button></div>`).join('')}</div>`;
+      <button class="icon-btn pl-weg" data-act="pl-weg" data-id="${t.id}" data-pid="${p.id}" title="Aus dem Plan nehmen" aria-label="Aus dem Plan nehmen">${ic('close')}</button></div>`).join('')}${plus}</div>`;
 }
 // Ziehen & Ablegen: Maus an der ganzen Zeile, Finger am Griff (sonst würde jedes Wischen zum Ziehen)
 let plDrag = null, plKlickBis = 0;
@@ -1951,11 +1948,11 @@ function plEnde(){
   plDrag = null;
 }
 document.addEventListener('pointerdown', e => {
-  if (S.view !== 'planung' || e.button > 0) return;
+  if (S.view !== 'planung' || e.button > 0 || S.reorder) return;
   const src = e.target.closest('[data-pl-drag]'); if (!src) return;
   const griff = e.target.closest('.pl-grip');
   if (e.pointerType !== 'mouse' && !griff) return;
-  if (!griff && e.target.closest('select, input, .pl-add, .pl-weg, .pl-fokus')) return;
+  if (!griff && e.target.closest('select, input, .pl-add, .pl-weg, .pl-fokus, .check, .parkbtn, .rowdel')) return;
   plDrag = { src, id:src.dataset.id, pid:src.dataset.pid || null, x0:e.clientX, y0:e.clientY, an:false, ziel:null };
 });
 addEventListener('pointermove', e => {
@@ -1971,7 +1968,7 @@ addEventListener('pointermove', e => {
     document.body.classList.add('pl-ziehen'); plDrag.src.classList.add('pl-quelle');
     // Am Rand des Inhalts mitscrollen, damit der Kalender auch von weit unten erreichbar ist
     plDrag.scroll = setInterval(() => {
-      if (!plDrag?.an) return;
+      if (!plDrag?.an || document.querySelector('#pd-kopf:not(.frei)')) return;   // fester Kopf: der Workplan ist immer sichtbar
       const m = $('#main'), r = m.getBoundingClientRect(), y = plDrag.py;
       const d = y < r.top + 80 ? -(r.top + 80 - y) / 4 : y > r.bottom - 80 ? (y - (r.bottom - 80)) / 4 : 0;
       if (d){ m.scrollTop += d; plZiel(plDrag.px, plDrag.py); }
@@ -1996,16 +1993,16 @@ document.addEventListener('click', e => { if (Date.now() < plKlickBis){ e.stopPr
 document.addEventListener('dragstart', e => { if (e.target.closest?.('[data-pl-drag]')) e.preventDefault(); });
 function viewInbox(){
   const items = T.filter(t => t.status === 'inbox').sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
-  return header('Eingang', 'Per Sprache erfasst. Kurz prüfen, ergänzen, einsortieren.') +
+  return header('Inbox', 'Per Sprache erfasst. Kurz prüfen, ergänzen, einsortieren.') +
     (items.length ? `<div>${items.map(t => rowHTML(t, { del:true, right:`<button class="btn btn-g btn-s" data-act="review" data-id="${t.id}">Prüfen</button>` })).join('')}</div>`
-      : `<div class="empty">Eingang leer.</div>`) +
+      : `<div class="empty">Die Inbox ist leer.</div>`) +
     `<div class="note">${ic('wave')}<div><h4>So kommen To-dos hierher</h4>
       <p>Action-Button am iPhone drücken, sprechen, fertig: Der Kurzbefehl schickt das Diktat an Brain72, die KI erkennt Titel, Frist, Dringlichkeit, Wichtigkeit und Aufwand. Einrichtung unter Einstellungen → iPhone-Kurzbefehl.</p>
-      <div class="flow"><span>Action-Button</span><i>→</i><span>Sprechen</span><i>→</i><span>KI erkennt Felder</span><i>→</i><span>Eingang</span></div></div></div>`;
+      <div class="flow"><span>Action-Button</span><i>→</i><span>Sprechen</span><i>→</i><span>KI erkennt Felder</span><i>→</i><span>Inbox</span></div></div></div>`;
 }
 function viewParked(){
   const geparkt = T.filter(t => t.status === 'parked').sort(sortByDue);
-  return header('Parkliste', 'Hier ruhen To-dos, die gerade nicht dran sind. Das P in der Zeile holt sie zurück.') +
+  return header('Parking lot', 'Hier ruhen To-dos, die gerade nicht dran sind. Das P in der Zeile holt sie zurück.') +
     (geparkt.length ? `<div>${geparkt.map(t => rowHTML(t)).join('')}</div>`
       : `<div class="empty">Nichts geparkt. Über das P neben der Checkbox legst du To-dos hierher.</div>`);
 }
@@ -2175,57 +2172,11 @@ function viewAnalyse(){
       <span class="az-letzte">${sitzungen(t).filter(z => z.ende > tagStart(gewTag) && z.start < tagEnde(gewTag)).map(z => `${uhrzeit(z.start)}–${uhrzeit(z.ende)}`).join(', ') || (t.timerStart ? 'läuft gerade' : '')}</span>
     </button>`).join('')}</div>` : `<div class="empty">An diesem Tag wurde keine Zeit erfasst.</div>`}`;
 
-  return header('Analyse', 'Wie viel Zeit du an welchem To-do gearbeitet hast.') +
+  return header('Analyze', 'Wie viel Zeit du an welchem To-do gearbeitet hast.') +
     `<div class="tb-group filterbar"><span class="tb-label">Filter</span><div class="toolbar">${seg('area', AREA_SEG)}</div></div>` +
     kacheln + `<div class="sec"><h3>Nach Zeitaufwand</h3><span class="n">${rang.length}</span></div>` + liste +
     `<div class="sec az-sec-cal"><h3>Kalender</h3></div>` + kalender;
 }
-function viewRecs(){
-  let list = T.filter(isOpen);
-  if (S.area !== 'all') list = list.filter(t => areaOf(t) === S.area);
-  list = sucheFilter(list);
-  const wochenListe = list;                       // die Wochenzeile bleibt vollständig
-  const tagGewaehlt = S.tag !== 'all' ? P(S.tag) : null;
-  const amTag = t => t.due?.type === 'day' && same(P(t.due.date), tagGewaehlt);
-  const leisten = filterLeiste() + suchFeld();
-  if (S.allView === 'grid') return header('Empfehlungen', `${list.length} offen · Eisenhower-Raster`) + wochenKopf(wochenListe, true) + leisten + gridHTML(tagGewaehlt ? list.filter(amTag) : list);
-  const bewertet = new Map(list.map(t => [t.id, plan(t)]));
-  // Eine durchgehende Reihenfolge statt Fristgruppen: Wer zuerst anfangen muss, steht oben.
-  const nachRang = (a, b) => {
-    const pa = bewertet.get(a.id), pb = bewertet.get(b.id);
-    const ra = range(a), rb = range(b);
-    const ueA = ra && ra[1] < TODAY, ueB = rb && rb[1] < TODAY;
-    if (ueA !== ueB) return ueA ? -1 : 1;                       // Überfälliges zuerst
-    if (ueA && ueB) return (ra[1] - rb[1]) || pb.s - pa.s;
-    const sa = pa.start ? +pa.start : Infinity, sb = pb.start ? +pb.start : Infinity;
-    if (sa !== sb) return sa - sb;                              // dann nach spätestem Start
-    return pb.s - pa.s || sortByDue(a, b);                      // gleicher Tag: Rang entscheidet
-  };
-  const rest = tagGewaehlt ? list.filter(t => !amTag(t)) : list;
-  // Drei Stufen: was die Frist gerissen hat, was heute endet, und danach die geplante Reihenfolge.
-  const ende = t => { const r = range(t); return r ? r[1] : null; };
-  const ueberfaellig = rest.filter(t => { const e = ende(t); return e && e < TODAY; }).sort(nachRang);
-  const MORGEN = addD(TODAY, 1);
-  const heute = rest.filter(t => { const e = ende(t); return e && same(e, TODAY); }).sort(nachRang);
-  const morgen = rest.filter(t => { const e = ende(t); return e && same(e, MORGEN); }).sort(nachRang);
-  const spaeter = rest.filter(t => { const e = ende(t); return e && e > MORGEN; }).sort(nachRang);
-  const ohneFrist = rest.filter(t => !range(t)).sort((a, b) => bewertet.get(b.id).s - bewertet.get(a.id).s);
-  const groups = [
-    ...(tagGewaehlt ? [{ title:longDate(tagGewaehlt), items:list.filter(amTag).sort(nachRang), leer:'Keine Tasks an diesem Tag.' }] : []),
-    ...(ueberfaellig.length ? [{ title:'Überfällig', items:ueberfaellig, cls:'sec-over' }] : []),
-    { title:'Heute fällig', items:heute, cls:'sec-today', leer:'Für heute ist nichts geplant.' },
-    { title:'Morgen fällig', items:morgen, cls:'sec-tomorrow', leer:'Für morgen ist nichts geplant.' },
-    ...(spaeter.length ? [{ title:'Reihenfolge zum Abarbeiten', items:spaeter }] : []),
-    ...(ohneFrist.length ? [{ title:'Ohne Frist – selbst einplanen', items:ohneFrist }] : [])
-  ];
-  // Durchgehende Nummern über alle drei Blöcke – so lässt sich von oben nach unten abarbeiten.
-  const nummer = new Map([...ueberfaellig, ...heute, ...morgen, ...spaeter].map((t, i) => [t.id, i + 1]));
-  const zeile = t => ({ rang:nummer.get(t.id), extraMeta:`<span class="rec-why">${ic('spark')}${esc(bewertet.get(t.id).grund)}</span>` });
-  return header('Empfehlungen', `${list.length} offen${S.q ? ` · Suche „${esc(S.q)}“` : ''}`) + wochenKopf(wochenListe, true) + leisten +
-    `<div class="rec-note">Von oben nach unten abarbeiten: Ganz oben steht, was zuerst begonnen werden muss. Die Reihenfolge ergibt sich aus Frist, Aufwand, Fortschritt, Dringlichkeit und Wichtigkeit. Der geschätzte Aufwand wird um die Hälfte aufgeschlagen (geschätzte Dauer trügt), bereits Erledigtes abgezogen; daraus und aus einem Puffer ergibt sich der späteste sinnvolle Start. <strong>Arbeits-To-dos rechnen nur mit Werktagen</strong> – liegt ein Wochenende vor der Frist, muss entsprechend früher begonnen werden. Angefangenes rückt nach oben, damit es nicht liegen bleibt.</div>` +
-    groupsHTML(groups, { empty: S.q ? 'Keine Treffer.' : 'Keine offenen To-dos.', rowOpts: zeile }) + parkBlockHTML(list) + erledigteTrefferHTML();
-}
-
 // Vorschlagsblock: Der Nutzer entscheidet, nichts wird von selbst geparkt.
 function parkBlockHTML(list){
   const vor = parkVorschlaege(list);
@@ -2300,7 +2251,7 @@ function viewFiltered(kind, id){
   else if (kind === 'cat' && catById(id)){ const c = catById(id); list = T.filter(t => t.cat === id); title = c.name; eyebrow = `<i class="dot" style="--c:${areaColor(c.area)}"></i>${AREAS[c.area].name}`; }
   else if (kind === 'person' && personById(id)){ list = T.filter(t => t.persons.includes(id)); title = personName(id); eyebrow = 'Person'; }
   else if (kind === 'project' && projById(id)){ const p = projById(id); list = T.filter(t => t.project === id); title = p.name; eyebrow = `<i class="dot" style="--c:${areaColor(p.area)}"></i>Projekt · ${AREAS[p.area].name}`; }
-  else { S.view = 'deadlines'; return viewDeadlines(); }
+  else { S.view = 'planung'; return viewPlanung(); }
   const open = list.filter(isOpen), done = list.filter(t => t.status === 'done').sort((a, b) => b.doneAt.localeCompare(a.doneAt));
   let balken = '';
   if (kind === 'project' && list.length){
@@ -2330,7 +2281,7 @@ function viewDone(){
   const byDay = {};
   done.forEach(t => (byDay[t.doneAt] ||= []).push(t));
   const groups = Object.keys(byDay).sort().reverse().map(k => { const n = daysSince(k); return { title: n === 0 ? 'Heute' : n === 1 ? 'Gestern' : `${WDL[P(k).getDay()]}, ${P(k).getDate()}. ${MON[P(k).getMonth()]}`, items:byDay[k] }; });
-  return header('Erledigt', `Die letzten ${ARCHIVE_DAYS} Tage. Danach wandern To-dos automatisch ins Archiv.`) +
+  return header('Done', `Die letzten ${ARCHIVE_DAYS} Tage. Danach wandern To-dos automatisch ins Archive.`) +
     groupsHTML(groups, { empty:'Noch nichts erledigt in den letzten drei Wochen.', rowOpts: t => { const left = ARCHIVE_DAYS - daysSince(t.doneAt); return { right:`<span class="muted">archiviert in ${left} ${left === 1 ? 'Tag' : 'Tagen'}</span>` }; } });
 }
 function viewArchive(){
@@ -2338,7 +2289,7 @@ function viewArchive(){
   const byM = {};
   arc.forEach(t => (byM[t.doneAt.slice(0, 7)] ||= []).push(t));
   const groups = Object.keys(byM).sort().reverse().map(k => ({ title:`Erledigt im ${MON[P(k + '-01').getMonth()]} ${k.slice(0, 4)}`, items:byM[k] }));
-  return header('Archiv', 'Automatisch archiviert nach 21 Tagen. Gelöscht wird nur hier – von Hand.') +
+  return header('Archive', 'Automatisch archiviert nach 21 Tagen. Gelöscht wird nur hier – von Hand.') +
     groupsHTML(groups, { empty:'Das Archiv ist leer.', rowOpts: t => ({ right: S.confirmDel === t.id
       ? `<span class="confirm"><button class="btn btn-d btn-s" data-act="del-yes" data-id="${t.id}">Endgültig löschen</button><button class="btn btn-t btn-s" data-act="del-no">Abbrechen</button></span>`
       : `<button class="icon-btn" data-act="del" data-id="${t.id}" aria-label="Aus dem Archiv löschen">${ic('trash')}</button>` }) });
@@ -2350,7 +2301,7 @@ function viewSettings(){
   const cnt = f => { const n = T.filter(f).length; return n ? `<span class="muted">${n} ${n === 1 ? 'To-do' : 'To-dos'}</span>` : ''; };
   const catRows = a => catsOf(a).map(c => `<div class="set-row"><input class="ren" data-rename="cats" data-id="${c.id}" value="${esc(c.name)}" aria-label="Unterkategorie umbenennen">${cnt(t => t.cat === c.id)}${delBtn('cats', c.id)}</div>`).join('');
   const total = T.length;
-  return header('Einstellungen', `Brain72 ${APP_VERSION} · ${total} ${total === 1 ? 'To-do' : 'To-dos'} gespeichert`) +
+  return header('Settings', `Brain72 ${APP_VERSION} · ${total} ${total === 1 ? 'To-do' : 'To-dos'} gespeichert`) +
     `<div class="set-sec"><h3>Darstellung</h3><p>„Auto“ folgt der Einstellung deines Geräts.</p><div style="max-width:280px">${themeSeg()}</div></div>
     <div class="set-sec"><h3>Kategorien</h3><p>Die beiden Bereiche Arbeit und Privat sind fest. Darunter legst du eigene Unterkategorien an: antippen zum Umbenennen, Papierkorb zum Löschen. Beim Löschen behalten die To-dos ihren Bereich und verlieren nur die Unterkategorie.</p>
       ${['work', 'private'].map(a => `<div class="set-sub"><i class="dot" style="--c:${areaColor(a)}"></i>${AREAS[a].name}</div><div class="set-card">${catRows(a) || '<div class="empty" style="padding:10px 0">Keine Unterkategorien.</div>'}</div><div class="addbar" style="margin-top:8px"><input class="add-in" data-add="cat:${a}" placeholder="+ Unterkategorie für ${AREAS[a].name}" enterkeyhint="done"></div>`).join('')}
@@ -2372,7 +2323,7 @@ function viewSettings(){
            <div class="set-actions"><button class="btn btn-p" data-act="auth-open">Anmelden oder Konto anlegen</button></div>`}
     </div>
     <div class="set-sec"><h3>iPhone-Kurzbefehl</h3>
-      <p>Action-Button drücken, sprechen, fertig: Das To-do landet im Eingang, ohne dass du Brain72 öffnest. Dafür braucht der Kurzbefehl ein persönliches Token.</p>
+      <p>Action-Button drücken, sprechen, fertig: Das To-do landet in der Inbox, ohne dass du Brain72 öffnest. Dafür braucht der Kurzbefehl ein persönliches Token.</p>
       ${!sess ? '<p class="auth-err">Dafür musst du angemeldet sein.</p>'
         : S.inboxTokens === null ? '<p class="muted">Wird geladen …</p>'
         : S.inboxTokens.length
@@ -2384,8 +2335,8 @@ function viewSettings(){
                <p>1. <strong>Text diktieren</strong><br>
                2. <strong>URL codieren</strong> (bekommt automatisch den diktierten Text)<br>
                3. <strong>Inhalt von URL abrufen</strong> – als URL die kopierte Adresse einfügen und direkt dahinter die Variable <strong>„URL-codierter Text“</strong> setzen<br>
-               Optional 4. <strong>Mitteilung anzeigen</strong> mit dem Ergebnis – dann siehst du „✓ Im Eingang: …“.</p>
-               <div class="flow"><span>Action-Button</span><i>→</i><span>Sprechen</span><i>→</i><span>KI erkennt Felder</span><i>→</i><span>Eingang</span></div></div></div>`
+               Optional 4. <strong>Mitteilung anzeigen</strong> mit dem Ergebnis – dann siehst du die Bestätigung.</p>
+               <div class="flow"><span>Action-Button</span><i>→</i><span>Sprechen</span><i>→</i><span>KI erkennt Felder</span><i>→</i><span>Inbox</span></div></div></div>`
           : `<div class="set-actions"><button class="btn btn-p" data-act="tok-new">Token erzeugen</button></div>`}
     </div>
     <div class="set-sec"><h3>Spalten in der Liste</h3>
@@ -2401,21 +2352,24 @@ function viewSettings(){
       <p>Ein Backup enthält alle To-dos, Kategorien, Personen und Projekte dieses Geräts – praktisch als Sicherung oder zum Umziehen ohne Konto.</p>
       <p>Auf dem iPhone die App immer über das Symbol auf dem Home-Bildschirm öffnen: Safari-Tab und Home-Bildschirm-App haben getrennte Speicher.</p>
       <div class="set-actions"><button class="btn btn-g" data-act="export">${ic('down')}Backup exportieren</button><button class="btn btn-g" data-act="import">${ic('up')}Backup importieren</button></div>
+      <p>Zusätzlich legt jede neue Fassung beim ersten Start auf diesem Gerät automatisch eine Sicherung an (die letzten zwei bleiben erhalten). Herunterladen und bei Bedarf über „Backup importieren“ zurückholen:</p>
+      <div class="set-actions"><button class="btn btn-g" data-act="sicherung" data-v="sicherung1">${ic('down')}Letzte automatische Sicherung</button><button class="btn btn-g" data-act="sicherung" data-v="sicherung2">${ic('down')}Vorletzte</button></div>
     </div>`;
 }
 
 // Frühere Seitennamen weiterleiten, damit gespeicherte Zustände und alte Verweise nicht ins Leere laufen
-const ALT_VIEWS = { termine:'deadlines', plan:'planung', bydeadline:'deadlines', calendar:'deadlines', byperson:'deadlines', byproject:'deadlines', today:'deadlines', all:'deadlines', bycat:'deadlines', people:'deadlines', projects:'deadlines' };
+const ALT_VIEWS = { deadlines:'planung', termine:'planung', plan:'planung', recs:'planung', bydeadline:'planung', calendar:'planung', byperson:'planung', byproject:'planung', today:'planung', all:'planung', bycat:'planung', people:'planung', projects:'planung' };
 function renderMain(){
   if (ALT_VIEWS[S.view]) S.view = ALT_VIEWS[S.view];
   const [kind, id] = S.view.includes(':') ? S.view.split(/:(.+)/) : [S.view];
-  const views = { deadlines:viewDeadlines, planung:viewPlanung,
-    inbox:viewInbox, recs:viewRecs, analyse:viewAnalyse, done:viewDone, archive:viewArchive, parked:viewParked, settings:viewSettings };
+  const views = { planung:viewPlanung,
+    inbox:viewInbox, analyse:viewAnalyse, done:viewDone, archive:viewArchive, parked:viewParked, settings:viewSettings };
   const html = views[kind] ? views[kind]() : viewFiltered(kind, id);
   const scroll = $('#main').scrollTop;
   $('#main').innerHTML = `<div class="main-inner">${html}</div>`;
   $('#main').scrollTop = scroll;
   leisteAusrichten();
+  pdFixieren();
 }
 
 /* ============ Detail ============ */
@@ -2621,7 +2575,7 @@ function textFeld(t, f, label, ph, style = ''){
 }
 function detailHTML(t){
   const a = areaOf(t), d = dueLabel(t), done = t.status === 'done' || t.status === 'archived';
-  const status = t.status === 'open' ? 'Offen' : t.status === 'inbox' ? 'Im Eingang' : t.status === 'done' ? `Erledigt ${relDay(t.doneAt)}` : `Archiviert · erledigt ${relDay(t.doneAt)}`;
+  const status = t.status === 'open' ? 'Offen' : t.status === 'inbox' ? 'In der Inbox' : t.status === 'done' ? `Erledigt ${relDay(t.doneAt)}` : `Archiviert · erledigt ${relDay(t.doneAt)}`;
   const chip = (act, v, on, label) => `<button class="opt sm ${on ? 'on' : ''}" data-act="${act}" data-id="${t.id}" data-v="${v}">${label}</button>`;
   const newIn = (kind, ph) => `<label class="opt-new sm">${ic('plus')}<input data-add-e="${kind}" data-id="${t.id}" placeholder="${ph}" enterkeyhint="done"></label>`;
   const projs = [...PROJECTS].filter(p => !a || p.area === a).sort(byName);
@@ -2693,9 +2647,9 @@ function fmtRange(t){ const [s, e] = range(t); return `${s.getDate()}. ${MONS[s.
 /* ============ Tabbar (mobil) ============ */
 function renderTabbar(){
   const tab = (v, icon, l) => `<button class="tab ${S.view === v ? 'on' : ''}" data-act="nav" data-view="${v}">${ic(icon)}${l}</button>`;
-  $('#tabbar').innerHTML = `<button class="tab" data-act="menu">${ic('menu')}Menü</button>` + tab('deadlines', 'cal', 'Deadlines') +
+  $('#tabbar').innerHTML = `<button class="tab" data-act="menu">${ic('menu')}Menü</button>` + tab('inbox', 'inbox', 'Inbox') +
     `<button class="fab" data-act="assist-capture" aria-label="To-do diktieren">${ic('mic')}</button>` +
-    tab('planung', 'plan', 'Plan') + tab('recs', 'spark', 'Empfehlungen');
+    tab('planung', 'plan', 'Plan and Do') + tab('analyse', 'chart', 'Analyze');
 }
 function syncScrim(){
   const narrowDetail = S.sel && innerWidth <= 1100;
@@ -3412,13 +3366,33 @@ function nav(v){
   S.view = v; S.confirmDel = null; S.confirmM = null;
   if (GRUPPEN[v]) { S.todaySel = null; S.weekOff = 0; }
   if (ALT_VIEWS[v]) v = S.view = ALT_VIEWS[v];
-  if (v === 'deadlines' && vorher !== 'deadlines') S.calSel = null;   // frisch geöffnet: keine alte Tagesauswahl
+  if (v === 'planung' && vorher !== 'planung') S.calSel = null;   // frisch geöffnet: keine alte Tagesauswahl
   // Person und Projekt gelten auf Deadlines und Planung gemeinsam, anderswo nicht
   if (v !== 'deadlines' && v !== 'planung'){ S.pers = 'all'; S.proj = 'all'; }
   S.tag = 'all';
   document.body.classList.remove('sb-open');
   if (innerWidth <= 1100) S.sel = null;
   render(); $('#main').scrollTop = 0;
+}
+async function sicherungAnlegen(){
+  try {
+    if (!idb || !T.length || (await getMeta('sicherungFassung')) === APP_VERSION) return;
+    const vorher = await getMeta('sicherung1');
+    if (vorher) put('meta', { key:'sicherung2', value:vorher });
+    put('meta', { key:'sicherung1', value:{ app:'brain72', version:1, exported:new Date().toISOString(), fassung:APP_VERSION,
+      todos:JSON.parse(JSON.stringify(T)), cats:JSON.parse(JSON.stringify(CATS)), people:JSON.parse(JSON.stringify(PEOPLE)), projects:JSON.parse(JSON.stringify(PROJECTS)) } });
+    put('meta', { key:'sicherungFassung', value:APP_VERSION });
+  } catch (e) { console.warn('Sicherung nicht angelegt', e); }
+}
+async function sicherungExport(k){
+  const d = idb && await getMeta(k);
+  if (!d){ toast('Keine automatische Sicherung vorhanden.'); return; }
+  const blob = new Blob([JSON.stringify(d, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `brain72-sicherung-${String(d.exported).slice(0, 10)}-${d.fassung || ''}.json`;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('Sicherung heruntergeladen');
 }
 function exportData(){
   const data = { app:'brain72', version:1, exported:new Date().toISOString(), todos:T, cats:CATS, people:PEOPLE, projects:PROJECTS };
@@ -3497,7 +3471,7 @@ document.addEventListener('click', e => {
     case 'theme': S.theme = el.dataset.v; applyTheme(); render(); break;
     case 'new-proj-area': S.newProjArea = el.dataset.v; renderMain(); break;
     case 'proj-area': { const p = projById(id); if (p){ p.area = el.dataset.v; save('projects', p); render(); } break; }
-    case 'goto-day': { const d = el.dataset.d; nav('deadlines'); S.calDay = d; S.calSel = { art:'day', wert:d }; S.calMonth = new Date(P(d).getFullYear(), P(d).getMonth(), 1); S.dlWoche = mondayOf(P(d)); renderMain(); break; }
+    case 'goto-day': { const d = el.dataset.d; nav('planung'); S.calDay = d; S.calSel = { art:'day', wert:d }; S.planWoche = mondayOf(P(d)); S.planMonat = new Date(P(d).getFullYear(), P(d).getMonth(), 1); renderMain(); break; }
     case 'cal-area': {
       const v = el.dataset.v;
       S.calAreas[v] = !S.calAreas[v];
@@ -3541,7 +3515,7 @@ document.addEventListener('click', e => {
       save('todos', t);
       undo = () => { t.status = vorher; save('todos', t); };
       render();
-      toast(t.status === 'parked' ? 'Geparkt – liegt in der Parkliste' : 'Wieder aufgenommen', { act:'undo', label:'Rückgängig' });
+      toast(t.status === 'parked' ? 'Geparkt – liegt im Parking lot' : 'Wieder aufgenommen', { act:'undo', label:'Rückgängig' });
       break; }
     case 'timer-start': { e.stopPropagation(); timerStarten(T.find(x => x.id === id)); break; }
     case 'timer-stop': { e.stopPropagation(); timerStoppen(T.find(x => x.id === id)); break; }
@@ -3586,6 +3560,7 @@ document.addEventListener('click', e => {
     case 'tok-del': tokenWeg(el.dataset.v); break;
     case 'tok-copy': navigator.clipboard?.writeText(el.dataset.v).then(() => toast('Kopiert'), () => toast('Kopieren nicht möglich – Token markieren und kopieren')); break;
     case 'export': exportData(); break;
+    case 'sicherung': sicherungExport(el.dataset.v); break;
     case 'import': $('#importfile').click(); break;
     case 'menu': document.body.classList.toggle('sb-open'); syncScrim(); break;
     case 'assist-full': openAssistant('full', A?.capture?.trim() ? { title:A.capture.trim() } : {}); break;
@@ -3730,7 +3705,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'allq' || e.target.id === 'sbq'){
     S.q = e.target.value;
     const id = e.target.id, pos = e.target.selectionStart;
-    if (!GRUPPEN[S.view] && S.view !== 'recs' && S.view !== 'planung') S.view = 'deadlines';
+    if (!GRUPPEN[S.view]) S.view = 'planung';
     render();
     const f = document.getElementById(id); f.focus(); f.setSelectionRange(pos, pos);
   }
@@ -3993,6 +3968,7 @@ async function boot(){
     S.lastSync = (await getMeta('lastSync')) || 0;
     T.forEach(x => { x.persons ||= []; x.desc ||= ''; x.ctx ||= ''; });
     put('meta', { key:'seeded', value:true });
+    await sicherungAnlegen();
     navigator.storage?.persist?.().catch(() => {});
   } catch (e) {
     idb = null; S.memOnly = true; seed();
