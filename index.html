@@ -1053,7 +1053,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
   <aside class="sidebar" id="sidebar" aria-label="Navigation"></aside>
   <main class="main" id="main"></main>
   <aside class="detail" id="detail" aria-label="Details"></aside>
-  <div class="sb-resize" title="Breite des Menüs ziehen – Doppelklick setzt zurück"></div>
+  <div class="sb-resize" title="Drag to resize the menu – double-click resets"></div>
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Schnellnavigation"></nav>
 <div class="scrim" id="scrim" hidden></div>
@@ -1064,7 +1064,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 
 <script>
 'use strict';
-const APP_VERSION = 'v83';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
+const APP_VERSION = 'v84';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
 
 /* ============ Datum ============ */
 const DAY = 864e5;
@@ -1653,24 +1653,26 @@ function renderSidebar(){
   const aktivIn = v => S.view === v;
   const item = (v, label, n, lead, cls = '') => `<button class="sb-item ${cls} ${aktivIn(v) ? 'on' : ''}" data-act="nav" data-view="${v}">${lead}<span>${esc(label)}</span>${n !== '' ? `<span class="cnt">${n}</span>` : ''}</button>`;
   let syncTxt, syncCol, syncBtn = '';
-  if (S.memOnly){ syncTxt = 'Speichern nicht möglich (privates Fenster?)'; syncCol = 'var(--danger)'; }
-  else if (!sess){ syncTxt = 'Nur auf diesem Gerät'; syncCol = 'var(--text-3)'; syncBtn = `<button class="link" data-act="auth-open">Anmelden</button>`; }
-  else if (!S.online){ syncTxt = 'Offline · wird nachgeholt'; syncCol = 'var(--warn)'; }
-  else if (S.syncState === 'busy'){ syncTxt = 'Gleicht ab …'; syncCol = 'var(--accent)'; }
-  else if (S.syncState === 'error'){ syncTxt = 'Abgleich fehlgeschlagen'; syncCol = 'var(--danger)'; syncBtn = `<button class="link" data-act="sync-now">Erneut</button>`; }
-  else { syncTxt = `Abgeglichen · ${relTime(S.lastSync) || 'gerade eben'}`; syncCol = 'var(--ok)'; }
+  // Menü auf Englisch, wie die Seitennamen
+  const seit = ts => { const m = ts ? Math.round((Date.now() - ts) / 60000) : 0; return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+  if (S.memOnly){ syncTxt = 'Cannot save (private window?)'; syncCol = 'var(--danger)'; }
+  else if (!sess){ syncTxt = 'This device only'; syncCol = 'var(--text-3)'; syncBtn = `<button class="link" data-act="auth-open">Sign in</button>`; }
+  else if (!S.online){ syncTxt = 'Offline · will sync later'; syncCol = 'var(--warn)'; }
+  else if (S.syncState === 'busy'){ syncTxt = 'Syncing …'; syncCol = 'var(--accent)'; }
+  else if (S.syncState === 'error'){ syncTxt = 'Sync failed'; syncCol = 'var(--danger)'; syncBtn = `<button class="link" data-act="sync-now">Retry</button>`; }
+  else { syncTxt = `Synced · ${seit(S.lastSync)}`; syncCol = 'var(--ok)'; }
   $('#sidebar').innerHTML = `
     <div class="brand"><div class="brand-txt"><span class="brand-name"><span class="logo"><svg viewBox="0 0 24 24">${ICONS.check}</svg></span><span class="brand-wort">Brain<span class="brand-72">72</span></span><span class="brand-app">ToDo</span></span><span class="brand-tag">copyright THS 2026</span></div></div>
-    <label class="search ${S.q ? 'on' : ''}">${ic('search')}<input id="sbq" placeholder="Suchen" value="${esc(S.q)}" aria-label="To-dos durchsuchen" enterkeyhint="search">${S.q ? `<button class="sq-x" data-act="q-clear" aria-label="Suche leeren" title="Suche leeren">${ic('close')}</button>` : ''}</label>
-    ${S.q.trim() ? `<button class="switch2 sq-sw ${S.qDone ? 'on' : ''}" data-act="q-done" aria-pressed="${S.qDone}"><span class="sw2"></span>auch Erledigte</button>` : ''}
-    <div class="tiles"><button class="tile tile-new" data-act="assist-capture">${ic('plus')}<span class="tile-l">Neues To-do anlegen</span></button>${tile('inbox', 'inbox', 'Inbox', cnt.inbox)}${tile('planung', 'plan', 'Plan and Do', cnt.planHeute ? minKurz(cnt.planHeute) : '')}${tile('analyse', 'chart', 'Analyze', '')}</div>
+    <label class="search ${S.q ? 'on' : ''}">${ic('search')}<input id="sbq" placeholder="Search" value="${esc(S.q)}" aria-label="Search to-dos" enterkeyhint="search">${S.q ? `<button class="sq-x" data-act="q-clear" aria-label="Clear search" title="Clear search">${ic('close')}</button>` : ''}</label>
+    ${S.q.trim() ? `<button class="switch2 sq-sw ${S.qDone ? 'on' : ''}" data-act="q-done" aria-pressed="${S.qDone}"><span class="sw2"></span>include done</button>` : ''}
+    <div class="tiles"><button class="tile tile-new" data-act="assist-capture">${ic('plus')}<span class="tile-l">Create new To-do</span></button>${tile('inbox', 'inbox', 'Inbox', cnt.inbox)}${tile('planung', 'plan', 'Plan and Do', cnt.planHeute ? minKurz(cnt.planHeute) : '')}${tile('analyse', 'chart', 'Analyze', '')}</div>
     <div class="sb-group">${item('done', 'Done', T.filter(t => t.status === 'done').length, ic('done'))}${item('archive', 'Archive', T.filter(t => t.status === 'archived').length, ic('archive'))}${item('parked', 'Parking lot', T.filter(t => t.status === 'parked').length, ic('pause'))}${item('settings', 'Settings', '', ic('gear'))}</div>
     <div class="sb-foot">
-      <div class="sync"><i class="dot" style="--c:${syncCol}"></i><span>${syncTxt}</span>${syncBtn}<span class="ver" title="Laufende Fassung – Einstellungen → Fassung lädt die neueste">${APP_VERSION}</span></div>
+      <div class="sync"><i class="dot" style="--c:${syncCol}"></i><span>${syncTxt}</span>${syncBtn}<span class="ver" title="Running version – load the latest in Settings">${APP_VERSION}</span></div>
       ${themeSeg()}
     </div>`;
 }
-const themeSeg = () => `<div class="seg" role="group" aria-label="Darstellung">${[['auto', 'Auto'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, l]) => `<button class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${l}</button>`).join('')}</div>`;
+const themeSeg = () => `<div class="seg" role="group" aria-label="Appearance">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button class="${S.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${l}</button>`).join('')}</div>`;
 
 /* ============ Ansichten ============ */
 const MOBIL_MQ = '(max-width:760px), (max-height:520px) and (pointer:coarse)';
@@ -2672,6 +2674,9 @@ function detailHTML(t){
     ${suchBegriff() && (trifft(t.desc) || trifft(t.ctx) || trifft(t.title)) ? `<div class="d-hits"><div class="d-lab">${ic('search')}Treffer für „${esc(suchBegriff())}“</div>
       ${[['Titel', t.title], ['Beschreibung', t.desc], ['Kontext', t.ctx]].filter(([, v]) => trifft(v)).map(([l, v]) => `<div class="hit-row"><span class="hit-l">${l}</span><span class="hit-t">${hl(v)}</span></div>`).join('')}</div>` : ''}
     ${zeitBlock(t)}
+    <div class="d-sec"><div class="d-lab">Deadline${dueInfo}</div>
+      <div class="chips">${DUE_OPTS().map(([k, l, v]) => chip('e-due', k, sameDue(t.due, v), l)).join('')}${datumsKnopf(`data-ef="date" data-id="${t.id}"`, t.due?.type === 'day' ? t.due.date : '', 'sm')}</div>
+    </div>
     ${textFeld(t, 'desc', 'Beschreibung', 'Details, Teilschritte …')}
     ${textFeld(t, 'ctx', 'Kontext', 'Hintergrund, Absprachen …')}
     <div class="d-sec"><div class="d-lab">Bereich</div>
@@ -2689,9 +2694,6 @@ function detailHTML(t){
       ${done ? `<div class="muted">Erledigt – zählt als 100 %.</div>`
         : `<input type="range" class="prg" min="0" max="100" step="5" value="${progOf(t)}" data-ef="progress" data-id="${t.id}" aria-label="Fortschritt in Prozent">
       <div class="chips">${[0, 25, 50, 75, 100].map(v => chip('e-prog', v, progOf(t) === v, v + ' %')).join('')}</div>`}
-    </div>
-    <div class="d-sec"><div class="d-lab">Frist${dueInfo}</div>
-      <div class="chips">${DUE_OPTS().map(([k, l, v]) => chip('e-due', k, sameDue(t.due, v), l)).join('')}${datumsKnopf(`data-ef="date" data-id="${t.id}"`, t.due?.type === 'day' ? t.due.date : '', 'sm')}</div>
     </div>
     <div class="d-sec"><div class="d-lab">Personen</div>
       <div class="chips">${[...PEOPLE].sort(byName).map(p => chip('e-person', p.id, t.persons.includes(p.id), `<span class="av">${esc(initials(p.name))}</span>${esc(p.name)}`)).join('')}${newIn('person', 'Neue Person')}</div>
@@ -2732,8 +2734,8 @@ function fmtRange(t){ const [s, e] = range(t); return `${s.getDate()}. ${MONS[s.
 /* ============ Tabbar (mobil) ============ */
 function renderTabbar(){
   const tab = (v, icon, l) => `<button class="tab ${S.view === v ? 'on' : ''}" data-act="nav" data-view="${v}">${ic(icon)}${l}</button>`;
-  $('#tabbar').innerHTML = `<button class="tab" data-act="menu">${ic('menu')}Menü</button>` + tab('inbox', 'inbox', 'Inbox') +
-    `<button class="fab" data-act="assist-capture" aria-label="To-do diktieren">${ic('mic')}</button>` +
+  $('#tabbar').innerHTML = `<button class="tab" data-act="menu">${ic('menu')}Menu</button>` + tab('inbox', 'inbox', 'Inbox') +
+    `<button class="fab" data-act="assist-capture" aria-label="Dictate a to-do">${ic('mic')}</button>` +
     tab('planung', 'plan', 'Plan and Do') + tab('analyse', 'chart', 'Analyze');
 }
 function syncScrim(){
@@ -3080,7 +3082,7 @@ function closeModal(){ $('#modal').hidden = true; $('#modal').innerHTML = ''; A 
 const DUE_OPTS = () => [
   ['heute', 'Heute', day(iso(TODAY))], ['morgen', 'Morgen', day(iso(addD(TODAY, 1)))],
   ['tw', 'Diese Woche', week(iso(THIS_MON))], ['nw', 'Nächste Woche', week(iso(NEXT_MON))],
-  ['nm', 'Nächster Monat', month(nextMonthKey())], ['none', 'Ohne Frist', null]
+  ['nm', 'Nächster Monat', month(nextMonthKey())], ['none', 'Ohne Deadline', null]
 ];
 // Genaues Datum wählen. Ein leeres <input type="date"> zeigt das iPhone als schmalen, leeren Kasten
 // ohne Beschriftung – deshalb steht hier ein beschrifteter Knopf, und das native Feld liegt
