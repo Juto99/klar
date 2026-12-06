@@ -515,6 +515,65 @@ button.pd-titel:hover svg.i{opacity:.8}
 .pd-kopf.frei{margin-top:0;padding-top:0}
 .pd-kal.knapp .pl-monat .pl-mtag{min-height:84px}
 .pd-kal.knapp{overflow-y:auto;overscroll-behavior:contain;border-radius:14px;box-shadow:inset 0 -10px 10px -12px rgba(20,24,33,.35)}
+/* Analyze */
+.an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 4px}
+.an-k{background:var(--surface-2);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.an-kl{font-size:12px;color:var(--text-2)}
+.an-kv{font-size:26px;font-weight:650;letter-spacing:-.015em;font-variant-numeric:tabular-nums;line-height:1.2}
+.an-ks{font-size:12px;color:var(--text-2)}
+.an-ks.auf{color:var(--ok)}
+.an-ks.ab{color:var(--warn)}
+.an-sec{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:38px 0 14px}
+.an-sec h3{margin:0;font-size:16px;font-weight:650;letter-spacing:-.005em}
+.an-sub{font-size:12.5px;color:var(--text-2)}
+.an-rechts{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.an-legende{display:flex;gap:14px;font-size:12px;color:var(--text-2);margin-right:6px}
+.an-legende i,.an-skala i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.an-legende i.plan{background:color-mix(in srgb,var(--sel-line) 30%,transparent)}
+.an-legende i.ist{background:var(--sel-line)}
+.an-legende i.avg{height:0;border-top:2px dashed var(--text-3);border-radius:0;vertical-align:3px}
+.an-chart{position:relative;height:160px;margin-top:22px;padding-left:34px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:end;border-bottom:1px solid var(--line-2)}
+.an-grid{position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none}
+.an-grid span{position:absolute;left:0;top:-8px;font-size:10.5px;color:var(--text-3);background:var(--surface);padding-right:4px;font-variant-numeric:tabular-nums}
+.an-avg{position:absolute;left:34px;right:0;border-top:2px dashed var(--text-3);pointer-events:none;z-index:1}
+.an-col{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:100%;cursor:default}
+.an-bar{display:block;width:min(24px,42%);border-radius:5px 5px 0 0;transition:height .25s ease}
+.an-bar.plan{background:color-mix(in srgb,var(--sel-line) 30%,transparent)}
+.an-bar.ist{background:var(--sel-line)}
+.an-col:hover .an-bar.ist{background:color-mix(in srgb,var(--sel-line) 85%,var(--text))}
+.an-labels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-top:6px;padding-left:34px;font-size:11.5px;color:var(--text-3);text-align:center;white-space:nowrap}
+.an-labels .heute{color:var(--accent);font-weight:650}
+.an-rows{display:flex;flex-direction:column;gap:1px}
+.an-row{display:grid;grid-template-columns:minmax(140px,240px) minmax(0,1fr) 70px 44px;align-items:center;gap:14px;padding:8px 10px;border-radius:9px;text-align:left;font-size:13.5px}
+.an-row:hover,.an-row.auf{background:var(--surface-2)}
+.an-name{display:flex;align-items:center;gap:9px;min-width:0}
+.an-name i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.an-name span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.an-name small{flex:none;font-size:11px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.an-track{height:10px;border-radius:5px;background:var(--surface-3);overflow:hidden}
+.an-track b{display:block;height:100%;border-radius:5px;background:var(--c)}
+.an-h{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.an-p{text-align:right;color:var(--text-3);font-size:12px;font-variant-numeric:tabular-nums}
+.an-tasks{display:flex;flex-direction:column;margin:2px 0 8px 29px}
+.an-task{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 10px;border-radius:7px;font-size:13px;color:var(--text-2);text-align:left}
+.an-task span{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.an-task b{font-weight:600;font-variant-numeric:tabular-nums}
+.an-task:hover{background:var(--surface-2);color:var(--text)}
+.an-hint{font-size:12px;color:var(--text-3);margin:8px 10px 0}
+.an-skala{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--text-3)}
+.an-skala i{margin:0}
+.an-hm{display:grid;grid-template-columns:30px repeat(26,minmax(0,1fr));grid-template-rows:16px repeat(7,auto);gap:3px;max-width:820px}
+.an-hm .m{grid-row:1;font-size:10.5px;color:var(--text-3);white-space:nowrap}
+.an-hm .wd{grid-column:1;font-size:10.5px;color:var(--text-3);align-self:center}
+.an-hm button{aspect-ratio:1;border-radius:3px;padding:0;min-width:0}
+.an-hm .l0,.an-skala .l0{background:var(--surface-3)}
+.an-hm .l1,.an-skala .l1{background:color-mix(in srgb,var(--sel-line) 28%,var(--surface-3))}
+.an-hm .l2,.an-skala .l2{background:color-mix(in srgb,var(--sel-line) 52%,var(--surface-3))}
+.an-hm .l3,.an-skala .l3{background:color-mix(in srgb,var(--sel-line) 76%,var(--surface-3))}
+.an-hm .l4,.an-skala .l4{background:var(--sel-line)}
+.an-hm button:hover{box-shadow:0 0 0 1.5px var(--text-3)}
+.an-hm button.heute{box-shadow:0 0 0 1.5px var(--text-2)}
+.an-hm button.sel{box-shadow:0 0 0 2px var(--accent)}
 /* Liste: geplante Stunden direkt nach der Tickbox */
 .row-plan{flex:none;width:58px;margin-left:2px;display:flex;align-items:center}
 .row-plan b{display:inline-block;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--sel-line) 13%,transparent);color:color-mix(in srgb,var(--sel-line) 78%,var(--text));font-size:11.5px;font-weight:600;line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -954,6 +1013,18 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
   .fokus{bottom:calc(84px + env(safe-area-inset-bottom))}
   body.fokus-an .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
   .az-kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .an-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .an-kv{font-size:22px}
+  .an-rechts{margin-left:0;width:100%}
+  .an-legende{width:100%}
+  .an-chart{gap:4px;padding-left:28px}
+  .an-labels{gap:4px;padding-left:28px;font-size:10.5px;line-height:1.3}
+  .an-labels small{display:block;font-size:10.5px}
+  .an-avg{left:28px}
+  .an-row{grid-template-columns:minmax(0,1fr) 34% 58px;gap:10px;padding:8px 6px}
+  .an-p{display:none}
+  .an-tasks{margin-left:12px}
+  .an-hm{grid-template-columns:22px repeat(26,minmax(0,1fr));gap:2px}
   .pl-head{flex-wrap:wrap}
   .pl-head h2{flex:1 0 100%;margin-bottom:6px}
   .pl-woche{grid-template-columns:1fr}
@@ -1064,7 +1135,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 
 <script>
 'use strict';
-const APP_VERSION = 'v84';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
+const APP_VERSION = 'v85';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
 
 /* ============ Datum ============ */
 const DAY = 864e5;
@@ -1413,7 +1484,7 @@ const S = {
   calSel:null,                                   // im Deadlines-Kalender gewählter Tag/Woche/Monat
   dlArt:'monat', dlWoche:THIS_MON,                 // Termine: Kalender als Woche oder Monat
   planArt:'woche', planWoche:THIS_MON, planMonat:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), planTag:iso(TODAY),
-  azMonat:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), azTag:iso(TODAY), zeitEdit:null,
+  azMonat:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), azTag:iso(TODAY), azWoche:mondayOf(TODAY), azZeit:'month', azNach:'project', azOffen:null, zeitEdit:null,
   pdZu:{ plan:false, frist:false }, gruppe:'kat', sort:'due', area:'work', q:'', qDone:false, allView:'list', reorder:false, weekOff:0, online:navigator.onLine, memOnly:false,
   addingCat:null, confirmDel:null, confirmM:null, newProjArea:'work', theme:'auto', openArea:{ work:false, private:false },
   syncState:'', syncError:'', lastSync:0, authOpen:false, authMode:'in', authBusy:false, authErr:'', inboxTokens:null,
@@ -2206,63 +2277,145 @@ function parkVorschlaege(list){
 /* Analyse: Wo ist die Zeit hingegangen? Oben Kennzahlen, dann alle To-dos mit erfasster Zeit
    (meiste zuerst), darunter ein Monatskalender mit der Zeit je Tag und To-do. Gezählt wird über
    alle Zustände – auch Erledigtes, Geparktes und Archiviertes. */
-function viewAnalyse(){
-  const mitZeit = T.filter(t => (sitzungen(t).length || t.timerStart) && (S.area === 'all' || areaOf(t) === S.area));
-  const tagStart = d => d.getTime(), tagEnde = d => addD(d, 1).getTime();
-  const summe = (von, bis) => mitZeit.reduce((a, t) => a + zeitIn(t, von, bis), 0);
-  const wo = mondayOf(TODAY), mo = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
-  const kachel = (l, ms, sub = '') => `<div class="az-k"><span class="az-kl">${l}</span><b>${dauerTxt(ms)}</b>${sub ? `<span class="az-ks">${sub}</span>` : ''}</div>`;
-  const kacheln = `<div class="az-kacheln">
-    ${kachel('Heute', summe(tagStart(TODAY), tagEnde(TODAY)))}
-    ${kachel('Diese Woche', summe(tagStart(wo), tagEnde(addD(wo, 6))), `KW ${kw(wo)}`)}
-    ${kachel(MON[mo.getMonth()], summe(mo.getTime(), new Date(mo.getFullYear(), mo.getMonth() + 1, 1).getTime()))}
-    ${kachel('Insgesamt', summe(0, Infinity), `${mitZeit.length} ${mitZeit.length === 1 ? 'To-do' : 'To-dos'}`)}</div>`;
-
-  // Rangliste
-  const rang = mitZeit.map(t => ({ t, ges:zeitGesamt(t), letzte:letzteSitzung(t) })).sort((a, b) => b.ges - a.ges);
-  const max = rang[0]?.ges || 1;
-  const liste = rang.length ? `<div class="az-liste">
-    <div class="az-kopf"><span>To-do</span><span>Gesamt</span><span>Letzte Erfassung</span></div>
-    ${rang.map(({ t, ges, letzte }, i) => `<button class="az-zeile ${t.timerStart ? 'laeuft' : ''}" data-act="open" data-id="${t.id}">
-      <span class="az-t"><span class="az-nr">${i + 1}</span><i class="dot" style="--c:${areaColor(areaOf(t))}"></i><span class="az-titel">${esc(t.title)}</span>
-        <span class="az-balken"><i style="width:${Math.max(2, Math.round(ges / max * 100))}%;--c:${areaColor(areaOf(t))}"></i></span></span>
-      <span class="az-ges">${t.timerStart ? `<span class="az-lauf">läuft</span>` : ''}${dauerTxt(ges)}</span>
-      <span class="az-letzte">${letzte ? `${tagKurz(letzte.start)} · ${uhrzeit(letzte.start)}–${uhrzeit(letzte.ende)} · ${dauerTxt(letzte.ende - letzte.start)}` : t.timerStart ? 'läuft gerade' : '—'}</span>
-    </button>`).join('')}</div>`
-    : `<div class="empty-big"><strong>Noch keine Zeit erfasst.</strong>Öffne ein To-do und tippe auf „Fokus starten“. Sobald du stoppst, erscheint es hier.</div>`;
-
-  // Monatskalender
-  const m = S.azMonat, ersterTag = new Date(m.getFullYear(), m.getMonth(), 1), letzterTag = new Date(m.getFullYear(), m.getMonth() + 1, 0);
-  const proTag = d => mitZeit.map(t => ({ t, ms:zeitIn(t, tagStart(d), tagEnde(d)) })).filter(x => x.ms >= 30000).sort((a, b) => b.ms - a.ms);
-  let wochen = '';
-  for (let ws = mondayOf(ersterTag); ws <= letzterTag; ws = addD(ws, 7)){
-    let zellen = '';
-    for (let i = 0; i < 7; i++){
-      const d = addD(ws, i), aus = d.getMonth() !== m.getMonth(), eintraege = aus ? [] : proTag(d);
-      const ges = eintraege.reduce((a, x) => a + x.ms, 0);
-      zellen += `<button class="az-tag ${i >= 5 ? 'we' : ''} ${aus ? 'aus' : ''} ${same(d, TODAY) ? 'heute' : ''} ${iso(d) === S.azTag ? 'sel' : ''}" data-act="az-tag" data-d="${iso(d)}" ${aus ? 'tabindex="-1"' : ''}>
-        <span class="az-dn">${d.getDate()}</span>${ges ? `<span class="az-dsum">${dauerKurz(ges)}</span>` : ''}
-        ${eintraege.slice(0, 3).map(x => `<span class="az-de"><i class="dot" style="--c:${areaColor(areaOf(x.t))}"></i><span class="az-det">${esc(x.t.title)}</span><span class="az-dem">${dauerKurz(x.ms)}</span></span>`).join('')}
-        ${eintraege.length > 3 ? `<span class="az-mehr">+${eintraege.length - 3}</span>` : ''}</button>`;
+/* ============ Analyze ============
+   Liest nur: erfasste Zeit (t.zeit, laufender Timer), Planung (t.plan), Erledigt-Datum und Deadline.
+   Fünf Bausteine: Wochenbilanz, Plan vs. Ist, Zeitverteilung, 12-Wochen-Trend, Aktivität. Texte auf Englisch. */
+const AN_FARBEN = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#0ca30c', '#6250d6', '#e34948'];
+const anH = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}:${pad(m % 60)} h`; };
+const anTag = (d, o) => d.toLocaleDateString('en-GB', o);
+const anWd = d => anTag(d, { weekday:'short' });
+function anTagesZeit(liste){
+  // Erfasste Zeit je Kalendertag; Sitzungen über Mitternacht werden aufgeteilt
+  const m = new Map(), jetzt = Date.now();
+  for (const t of liste){
+    const alle = t.timerStart ? [...sitzungen(t), { start:t.timerStart, ende:jetzt }] : sitzungen(t);
+    for (const z of alle){
+      if (!(z.ende > z.start) || z.ende - z.start > 7 * DAY) continue;
+      let a = z.start;
+      while (a < z.ende){
+        const d = new Date(a), mitternacht = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(), b = Math.min(z.ende, mitternacht);
+        m.set(iso(d), (m.get(iso(d)) || 0) + b - a); a = b;
+      }
     }
-    wochen += `<div class="az-woche">${zellen}</div>`;
   }
-  const gewTag = P(S.azTag), tagListe = proTag(gewTag), tagSumme = tagListe.reduce((a, x) => a + x.ms, 0);
-  const kalender = `<div class="cal-head az-cal-head"><h2>${MON[m.getMonth()]} ${m.getFullYear()}</h2>
-      <button class="icon-btn" data-act="az-monat" data-v="-1" aria-label="Vorheriger Monat">${ic('chevL')}</button><button class="btn btn-g btn-s" data-act="az-heute">Heute</button><button class="icon-btn" data-act="az-monat" data-v="1" aria-label="Nächster Monat">${ic('chevR')}</button></div>
-    <div class="az-cal"><div class="az-dow">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span>${x}</span>`).join('')}</div>${wochen}</div>
-    <div class="sec"><h3>${esc(longDate(gewTag))}</h3><span class="n">${dauerTxt(tagSumme)}</span></div>
+  return m;
+}
+function anSaeulen(spalten, maxMs, o = {}){
+  // Säulendiagramm aus HTML: spalten = [{ label, title, heute, bars:[{ ms, cls }] }]
+  const h = maxMs / 3600000, maxH = [1, 2, 4, 6, 8, 10, 12, 16, 20, 24, 30, 40, 50, 60, 80, 100].find(n => n >= h) || Math.ceil(h / 20) * 20;
+  const linien = [maxH / 2, maxH].map(h => `<div class="an-grid" style="bottom:${h / maxH * 100}%"><span>${h} h</span></div>`).join('');
+  const avg = o.avg ? `<div class="an-avg" style="bottom:${Math.min(100, o.avg / 3600000 / maxH * 100)}%" title="Average ${anH(o.avg)}"></div>` : '';
+  return `<div class="an-chart" style="--n:${spalten.length}">${linien}${avg}
+    ${spalten.map(s => `<div class="an-col" title="${esc(s.title)}">${s.bars.map(b => `<i class="an-bar ${b.cls}" style="height:${Math.min(100, b.ms / 3600000 / maxH * 100)}%"></i>`).join('')}</div>`).join('')}</div>
+    <div class="an-labels" style="--n:${spalten.length}">${spalten.map(s => `<span class="${s.heute ? 'heute' : ''}">${s.label}</span>`).join('')}</div>`;
+}
+function viewAnalyse(){
+  const alle = T.filter(t => S.area === 'all' || areaOf(t) === S.area);
+  const mitZeit = alle.filter(t => sitzungen(t).length || t.timerStart);
+  const proTag = anTagesZeit(mitZeit), tagMs = d => proTag.get(iso(d)) || 0;
+  const planTag = new Map();
+  alle.forEach(t => plaene(t).forEach(p => planTag.set(p.tag, (planTag.get(p.tag) || 0) + p.min * 60000)));
+  const jetzt = Date.now(), wo = mondayOf(TODAY), heute = iso(TODAY);
+  const summe = (von, bis) => { let s = 0; for (let d = von; d <= bis; d = addD(d, 1)) s += tagMs(d); return s; };
+
+  // 1) Wochenbilanz
+  const diese = summe(wo, TODAY);
+  const vorWo = addD(wo, -7), vorher = mitZeit.reduce((a, t) => a + zeitIn(t, vorWo.getTime(), jetzt - 7 * DAY), 0);
+  const delta = diese - vorher;
+  let geplant = 0; for (let d = wo; d <= TODAY; d = addD(d, 1)) geplant += planTag.get(iso(d)) || 0;
+  const erledigt = alle.filter(t => (t.status === 'done' || t.status === 'archived') && t.doneAt && t.doneAt >= iso(wo));
+  const mitFrist = erledigt.filter(t => range(t)), puenktlich = mitFrist.filter(t => P(t.doneAt) <= range(t)[1]);
+  // Fokus-Serie: Tage mit mindestens 5 Minuten; leere Wochenenden unterbrechen nicht, heute zählt erst, wenn erfasst
+  const aktiv = d => tagMs(d) >= 5 * 60000, we = d => d.getDay() === 0 || d.getDay() === 6;
+  let serie = 0;
+  for (let d = aktiv(TODAY) ? TODAY : addD(TODAY, -1), n = 0; n < 400; d = addD(d, -1), n++){
+    if (aktiv(d)) serie++; else if (!we(d)) break;
+  }
+  let laengste = 0, lauf = 0;
+  for (let d = addD(TODAY, -365); d <= TODAY; d = addD(d, 1)){
+    if (aktiv(d)){ lauf++; laengste = Math.max(laengste, lauf); } else if (!we(d) && iso(d) !== heute) lauf = 0;
+  }
+  const kachel = (l, v, sub, cls = '') => `<div class="an-k"><span class="an-kl">${l}</span><span class="an-kv">${v}</span><span class="an-ks ${cls}">${sub}</span></div>`;
+  const kpis = `<div class="an-kpis">
+    ${kachel('This week', anH(diese), vorher || diese ? `${delta >= 0 ? '▲ +' : '▼ −'}${anH(Math.abs(delta))} vs. last week so far` : 'No time tracked yet', delta > 0 ? 'auf' : delta < 0 ? 'ab' : '')}
+    ${kachel('Plan kept', geplant ? `${Math.round(diese / geplant * 100)} %` : '—', geplant ? `${anH(diese)} of ${anH(geplant)} planned so far` : 'Nothing planned this week')}
+    ${kachel('Completed', erledigt.length, mitFrist.length ? `${puenktlich.length} of ${mitFrist.length} with a deadline on time` : 'this week')}
+    ${kachel('Focus streak', `${serie} ${serie === 1 ? 'day' : 'days'}`, `Longest: ${laengste} ${laengste === 1 ? 'day' : 'days'} · weekends don't break it`)}</div>`;
+
+  // 2) Plan vs. Ist für eine Woche
+  const ws = S.azWoche, wTage = Array.from({ length:7 }, (_, i) => addD(ws, i));
+  const wPlan = wTage.reduce((a, d) => a + (planTag.get(iso(d)) || 0), 0), wIst = wTage.reduce((a, d) => a + tagMs(d), 0);
+  const planIst = `<div class="an-sec"><h3>Plan vs. actual</h3><span class="an-sub">W${kw(ws)} · ${anTag(ws, { day:'numeric', month:'short' })} – ${anTag(addD(ws, 6), { day:'numeric', month:'short' })}</span>
+      <div class="an-rechts"><span class="an-legende"><span><i class="plan"></i>Planned ${anH(wPlan)}</span><span><i class="ist"></i>Tracked ${anH(wIst)}</span></span>
+      <button class="icon-btn" data-act="an-woche" data-v="-1" aria-label="Previous week">${ic('chevL')}</button><button class="btn btn-g btn-s" data-act="an-woche" data-v="0">This week</button><button class="icon-btn" data-act="an-woche" data-v="1" aria-label="Next week">${ic('chevR')}</button></div></div>
+    ${anSaeulen(wTage.map(d => { const p = planTag.get(iso(d)) || 0, a = tagMs(d);
+      return { label:`${anWd(d)}<small> ${d.getDate()}</small>`, heute:iso(d) === heute, title:`${anTag(d, { weekday:'long', day:'numeric', month:'long' })}: planned ${anH(p)}, tracked ${anH(a)}`,
+        bars:[{ ms:p, cls:'plan' }, { ms:a, cls:'ist' }] }; }), Math.max(...wTage.map(d => Math.max(planTag.get(iso(d)) || 0, tagMs(d)))))}`;
+
+  // 3) Wohin geht die Zeit
+  const per = S.azZeit, q0 = Math.floor(TODAY.getMonth() / 3) * 3;
+  const von = per === 'week' ? wo : per === 'quarter' ? new Date(TODAY.getFullYear(), q0, 1) : new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+  const perTxt = per === 'week' ? 'this week' : per === 'quarter' ? `Q${q0 / 3 + 1} ${TODAY.getFullYear()}` : anTag(TODAY, { month:'long', year:'numeric' });
+  const imTeil = mitZeit.map(t => ({ t, ms:zeitIn(t, von.getTime(), jetzt) })).filter(x => x.ms >= 30000);
+  const gesamt = imTeil.reduce((a, x) => a + x.ms, 0);
+  const stabil = liste => id => AN_FARBEN[[...liste].sort(byName).findIndex(x => x.id === id) % AN_FARBEN.length];
+  const NACH = {
+    project:{ keys:t => t.project && projById(t.project) ? [t.project] : [], name:id => projById(id).name, farbe:stabil(PROJECTS), ohne:'No project' },
+    cat:{ keys:t => t.cat && catById(t.cat) ? [t.cat] : [], name:id => catById(id).name, farbe:stabil(CATS), ohne:'No category' },
+    person:{ keys:t => t.persons.filter(personById), name:id => personById(id).name, farbe:stabil(PEOPLE), ohne:'No person' },
+    imp:{ keys:t => t.imp ? [t.imp] : [], name:id => ({ high:'High importance', med:'Medium importance', low:'Low importance' })[id], farbe:id => ({ high:'#0f6e56', med:'#1d9e75', low:'#5dcaa5' })[id], ohne:'Importance not set' }
+  }[S.azNach];
+  const gruppen = new Map();
+  imTeil.forEach(x => { const k = NACH.keys(x.t); (k.length ? k : ['']).forEach(id => { const g = gruppen.get(id) || { id, ms:0, todos:[] }; g.ms += x.ms; g.todos.push(x); gruppen.set(id, g); }); });
+  const rang = [...gruppen.values()].sort((a, b) => (a.id === '') - (b.id === '') || b.ms - a.ms), gMax = Math.max(1, ...rang.map(g => g.ms));
+  const zeilen = rang.map(g => { const key = `${S.azNach}:${g.id}`, auf = S.azOffen === key, c = g.id ? NACH.farbe(g.id) : 'var(--text-3)';
+    return `<button class="an-row ${auf ? 'auf' : ''}" data-act="an-auf" data-v="${esc(key)}" aria-expanded="${auf}" style="--c:${c}">
+        <span class="an-name"><i></i><span>${esc(g.id ? NACH.name(g.id) : NACH.ohne)}</span><small>${g.todos.length}</small></span>
+        <span class="an-track"><b style="width:${Math.max(1.5, g.ms / gMax * 100)}%"></b></span>
+        <span class="an-h">${anH(g.ms)}</span><span class="an-p">${Math.round(g.ms / (gesamt || 1) * 100)} %</span></button>
+      ${auf ? `<div class="an-tasks">${g.todos.sort((a, b) => b.ms - a.ms).map(x => `<button class="an-task" data-act="open" data-id="${x.t.id}"><span><i class="dot" style="--c:${areaColor(areaOf(x.t))}"></i>${esc(x.t.title)}</span><b>${anH(x.ms)}</b></button>`).join('')}</div>` : ''}`; }).join('');
+  const wohin = `<div class="an-sec"><h3>Where your time goes</h3><span class="an-sub">${perTxt} · ${anH(gesamt)}</span>
+      <div class="an-rechts">${seg('azNach', [['project', 'Project'], ['cat', 'Category'], ['person', 'Person'], ['imp', 'Importance']])}${seg('azZeit', [['week', 'Week'], ['month', 'Month'], ['quarter', 'Quarter']])}</div></div>
+    ${rang.length ? `<div class="an-rows">${zeilen}</div>${S.azNach === 'person' ? `<div class="an-hint">A to-do with several people counts fully for each of them.</div>` : ''}`
+      : `<div class="empty">No time tracked ${per === 'week' ? 'this week' : per === 'quarter' ? 'this quarter' : 'this month'} yet.</div>`}`;
+
+  // 4) Trend über 12 Wochen
+  const wochen = Array.from({ length:12 }, (_, i) => addD(wo, (i - 11) * 7));
+  const wSum = wochen.map(w => summe(w, addD(w, 6)));
+  const fertig = wSum.slice(0, 11).filter(x => x > 0), schnitt = fertig.length ? fertig.reduce((a, b) => a + b, 0) / fertig.length : 0;
+  const trend = `<div class="an-sec"><h3>Trend</h3><span class="an-sub">Hours per week, last 12 weeks${schnitt ? ` · average ${anH(schnitt)}` : ''}</span>
+      ${schnitt ? `<div class="an-rechts"><span class="an-legende"><span><i class="ist"></i>This week</span><span><i class="avg"></i>Average</span></span></div>` : ''}</div>
+    ${anSaeulen(wochen.map((w, i) => ({ label:`W${kw(w)}`, heute:i === 11, title:`W${kw(w)} (${anTag(w, { day:'numeric', month:'short' })}): ${anH(wSum[i])}`,
+      bars:[{ ms:wSum[i], cls:i === 11 ? 'ist' : 'plan' }] })), Math.max(...wSum, schnitt), { avg:schnitt })}`;
+
+  // 5) Aktivität: 26 Wochen, je dunkler desto mehr Fokuszeit; Klick zeigt den Tag
+  const start = addD(wo, -25 * 7), stufe = ms => !ms ? 0 : ms < 3600000 ? 1 : ms < 2 * 3600000 ? 2 : ms < 4 * 3600000 ? 3 : 4;
+  let zellen = '', monate = '';
+  for (let w = 0; w < 26; w++){
+    const ws2 = addD(start, w * 7);
+    for (let i = 0; i < 7; i++){ const d = addD(ws2, i); if (d.getDate() === 1 || (w === 0 && i === 0)) monate += `<span class="m" style="grid-column:${w + 2}">${anTag(d, { month:'short' })}</span>`; }
+    for (let i = 0; i < 7; i++){
+      const d = addD(ws2, i), k = iso(d), ms = tagMs(d);
+      zellen += d > TODAY ? '' : `<button class="l${stufe(ms)} ${k === S.azTag ? 'sel' : ''} ${k === heute ? 'heute' : ''}" style="grid-column:${w + 2};grid-row:${i + 2}" data-act="az-tag" data-d="${k}" title="${anTag(d, { weekday:'short', day:'numeric', month:'short' })}: ${ms ? anH(ms) : 'no focus time'}" aria-label="${anTag(d, { day:'numeric', month:'long' })}"></button>`;
+    }
+  }
+  const tag = P(S.azTag), tv = tag.getTime(), tb = addD(tag, 1).getTime();
+  const tagListe = mitZeit.map(t => ({ t, ms:zeitIn(t, tv, tb) })).filter(x => x.ms >= 30000).sort((a, b) => b.ms - a.ms);
+  const aktivitaet = `<div class="an-sec"><h3>Activity</h3><span class="an-sub">Last 6 months · the darker, the more focus time</span>
+      <div class="an-rechts"><span class="an-skala">Less ${[0, 1, 2, 3, 4].map(l => `<i class="l${l}"></i>`).join('')} More</span></div></div>
+    <div class="an-hm">${monate}${['Mon', '', 'Wed', '', 'Fri', '', 'Sun'].map((l, i) => `<span class="wd" style="grid-row:${i + 2}">${l}</span>`).join('')}${zellen}</div>
+    <div class="sec"><h3>${anTag(tag, { weekday:'long', day:'numeric', month:'long' })}</h3><span class="n">${anH(tagListe.reduce((a, x) => a + x.ms, 0))}</span></div>
     ${tagListe.length ? `<div class="az-liste az-tagliste">${tagListe.map(({ t, ms }) => `<button class="az-zeile" data-act="open" data-id="${t.id}">
       <span class="az-t"><i class="dot" style="--c:${areaColor(areaOf(t))}"></i><span class="az-titel">${esc(t.title)}</span>
         <span class="az-balken"><i style="width:${Math.max(2, Math.round(ms / (tagListe[0].ms || 1) * 100))}%;--c:${areaColor(areaOf(t))}"></i></span></span>
-      <span class="az-ges">${dauerTxt(ms)}</span>
-      <span class="az-letzte">${sitzungen(t).filter(z => z.ende > tagStart(gewTag) && z.start < tagEnde(gewTag)).map(z => `${uhrzeit(z.start)}–${uhrzeit(z.ende)}`).join(', ') || (t.timerStart ? 'läuft gerade' : '')}</span>
-    </button>`).join('')}</div>` : `<div class="empty">An diesem Tag wurde keine Zeit erfasst.</div>`}`;
+      <span class="az-ges">${anH(ms)}</span>
+      <span class="az-letzte">${sitzungen(t).filter(z => z.ende > tv && z.start < tb).map(z => `${uhrzeit(z.start)}–${uhrzeit(z.ende)}`).join(', ') || (t.timerStart ? 'running' : '')}</span>
+    </button>`).join('')}</div>` : `<div class="empty">No focus time on this day.</div>`}`;
 
-  return header('Analyze', 'Wie viel Zeit du an welchem To-do gearbeitet hast.') +
-    `<div class="tb-group filterbar"><span class="tb-label">Filter</span><div class="toolbar">${seg('area', AREA_SEG)}</div></div>` +
-    kacheln + `<div class="sec"><h3>Nach Zeitaufwand</h3><span class="n">${rang.length}</span></div>` + liste +
-    `<div class="sec az-sec-cal"><h3>Kalender</h3></div>` + kalender;
+  const leer = mitZeit.length ? '' : `<div class="empty-big"><strong>No time tracked yet.</strong>Open a to-do and start a focus session – it will show up here.</div>`;
+  return header('Analyze', 'Your plan, your focus and where your time goes.') +
+    `<div class="tb-group filterbar"><span class="tb-label">Filter</span><div class="toolbar">${seg('area', [['all', 'All'], ['work', 'Work'], ['private', 'Private']])}</div></div>` +
+    kpis + leer + planIst + wohin + trend + aktivitaet;
 }
 // Vorschlagsblock: Der Nutzer entscheidet, nichts wird von selbst geparkt.
 function parkBlockHTML(list){
@@ -3624,6 +3777,8 @@ document.addEventListener('click', e => {
       if (fehler){ toast(fehler); break; }
       zeitSetzen(t, [...sitzungen(t), { id:uid(), ...z, manuell:true }], `${dauerTxt(z.ende - z.start)} nachgetragen`); break; }
     case 'az-tag': S.azTag = el.dataset.d; renderMain(); break;
+    case 'an-woche': { const v = Number(el.dataset.v); S.azWoche = v ? addD(S.azWoche, 7 * v) : mondayOf(TODAY); renderMain(); break; }
+    case 'an-auf': S.azOffen = S.azOffen === el.dataset.v ? null : el.dataset.v; renderMain(); break;
     case 'az-monat': { const m = S.azMonat; S.azMonat = new Date(m.getFullYear(), m.getMonth() + Number(el.dataset.v), 1); renderMain(); break; }
     case 'az-heute': S.azMonat = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1); S.azTag = iso(TODAY); renderMain(); break;
     case 'row-del': { e.stopPropagation(); const t = T.find(x => x.id === id); if (t) deleteTodo(t); break; }
