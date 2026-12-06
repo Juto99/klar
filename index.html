@@ -362,12 +362,13 @@ body.fokus-an .main-inner{padding-bottom:150px}
 .pl-tag:first-child{border-left:0}
 .pl-tag.we{background:var(--pastel)}
 .pl-tag:hover{background:var(--surface-2)}
-.pl-tag.sel{background:color-mix(in srgb,var(--sel-line) 7%,var(--surface))}
+.pl-tag.sel{background:color-mix(in srgb,var(--sel-line) 6%,var(--surface));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sel-line) 55%,transparent)}
 .pl-tag.vorbei .pl-tk{opacity:.55}
 .pl-tk{display:flex;align-items:baseline;gap:5px;font-size:12.5px;color:var(--text-2)}
 .pl-wd{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3)}
 .pl-dn{font-variant-numeric:tabular-nums}
-.pl-tag.heute .pl-dn{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:650}
+.pl-tag.heute,.pl-tag.heute:hover{background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
+.pl-tag.heute .pl-dn,.pl-tag.heute .pl-wd{color:var(--accent);font-weight:700}
 .pl-sum{margin-left:auto;font-weight:650;color:var(--text);font-variant-numeric:tabular-nums}
 .pl-last{display:block;height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden}
 .pl-last i{display:block;height:100%;border-radius:4px;background:var(--sel-line)}
@@ -391,9 +392,10 @@ body.fokus-an .main-inner{padding-bottom:150px}
 .pl-mtag.we{background:var(--pastel)}
 .pl-mtag.aus{background:var(--surface-2);opacity:.45;cursor:default}
 .pl-mtag:not(.aus):hover{background:var(--surface-2)}
-.pl-mtag.sel{background:color-mix(in srgb,var(--sel-line) 7%,var(--surface))}
+.pl-mtag.sel{background:color-mix(in srgb,var(--sel-line) 6%,var(--surface));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sel-line) 55%,transparent)}
 .pl-mk{display:flex;align-items:center;gap:6px}
-.pl-mtag.heute .az-dn{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:650}
+.pl-mtag.heute,.pl-mtag.heute:not(.aus):hover{background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
+.pl-mtag.heute .az-dn{color:var(--accent);font-weight:700}
 .pl-msum{margin-left:auto;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
 .pl-mtag .pl-block{padding:3px 6px;font-size:11.5px}
 .pl-punkte{display:flex;gap:3px;flex-wrap:wrap}
@@ -478,6 +480,15 @@ body.pl-ziehen,body.pl-ziehen *{cursor:grabbing!important;user-select:none!impor
 .pd-band{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--surface-2)}
 .pd-band .dl-chip{height:22px;font-size:12px}
 .pd-kopf .dl-leiste{margin:4px 0 0}
+/* Plan and Do: Zeilen einklappen */
+button.pd-titel{flex-direction:column;gap:8px;cursor:pointer;font:inherit;font-size:12px;font-weight:650;letter-spacing:.05em;color:var(--text-2);transition:background .12s,color .12s}
+button.pd-titel:hover{background:var(--surface-3);color:var(--text)}
+.pd-titel svg.i{width:13px;height:13px;flex:none;transform:rotate(90deg);transition:transform .15s}
+.pd-block.zu .pd-titel svg.i{transform:none}
+.pd-block.zu .pd-woche .pl-tag{min-height:84px}
+.pd-block.zu .pl-bloecke{display:none}
+.pd-kurz{display:flex;align-items:center;padding:0 16px;min-height:84px;font-size:13px;color:var(--text-2)}
+.pd-kurz b{color:var(--text);font-weight:650;margin:0 4px}
 /* Liste: geplante Stunden direkt nach der Tickbox */
 .row-plan{flex:none;width:44px;text-align:right;font-size:12px;font-weight:650;color:var(--sel-line);font-variant-numeric:tabular-nums;white-space:nowrap}
 .row-plan.leer{color:var(--text-3);font-weight:400}
@@ -945,6 +956,9 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
   .pd-rand:empty,.pd-rand:has(span:empty){display:none}
   .pd-block .dl-ganz{border-left:0}
   .pd-woche .pl-tag{min-height:0}
+  button.pd-titel{flex-direction:row;gap:7px}
+  .pd-block.zu .pd-mitte,.pd-block.zu .dl-ganz{display:none}
+  .pd-block.zu .pd-woche .pl-tag{min-height:0}
   .row-plan{width:34px;font-size:11px}
   .pl-frist svg.i{display:none}
   .dl-ganz{padding:10px 0;border-left:0;border-top:1px solid var(--line)}
@@ -1020,7 +1034,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 
 <script>
 'use strict';
-const APP_VERSION = 'v79';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
+const APP_VERSION = 'v80';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
 
 /* ============ Datum ============ */
 const DAY = 864e5;
@@ -1370,7 +1384,7 @@ const S = {
   dlArt:'monat', dlWoche:THIS_MON,                 // Termine: Kalender als Woche oder Monat
   planArt:'woche', planWoche:THIS_MON, planMonat:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), planTag:iso(TODAY),
   azMonat:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), azTag:iso(TODAY), zeitEdit:null,
-  gruppe:'kat', sort:'due', area:'work', q:'', qDone:false, allView:'list', reorder:false, weekOff:0, online:navigator.onLine, memOnly:false,
+  pdZu:{ plan:false, frist:false }, gruppe:'kat', sort:'due', area:'work', q:'', qDone:false, allView:'list', reorder:false, weekOff:0, online:navigator.onLine, memOnly:false,
   addingCat:null, confirmDel:null, confirmM:null, newProjArea:'work', theme:'auto', openArea:{ work:false, private:false },
   syncState:'', syncError:'', lastSync:0, authOpen:false, authMode:'in', authBusy:false, authErr:'', inboxTokens:null,
   calAreas:{ work:true, private:true }, aktivEnt:null, pers:'all', proj:'all', tag:'all'
@@ -1724,7 +1738,10 @@ function planKalender(vis){
   const derWoche = ws => vis.filter(t => t.due.type === 'week' && same(P(t.due.start), ws));
   const lastBalken = sum => `<span class="pl-last ${sum > PLAN_ZIEL ? 'voll' : ''}"><i style="width:${Math.min(100, Math.round(sum / PLAN_ZIEL * 100))}%"></i></span>`;
   const tagSel = tag => sel?.art === 'day' && sel.wert === tag;
-  const titelZelle = txt => `<div class="pd-titel"><span>${txt}</span></div>`;
+  const zu = k => !!S.pdZu[k];
+  // Der Titel ist zugleich der Schalter zum Ein- und Ausklappen der Zeile
+  const titelZelle = (txt, k) => `<button class="pd-titel" data-act="pd-zu" data-v="${k}" aria-expanded="${!zu(k)}" title="${txt} ${zu(k) ? 'ausklappen' : 'einklappen'}">${ic('chevR')}<span>${txt}</span></button>`;
+  const kurz = txt => `<div class="pd-mitte pd-kurz">${txt}</div>`;
   const summe = (min, wofuer) => `<div class="pd-rand" title="Geplant ${wofuer}${min ? ': ' + minTxt(min) : ''}"><span>${min ? minKurz(min) : ''}</span></div>`;
   let titel, plan, fristen, periode;
   const ganz = () => { const an = sel?.art === periode.art && sel.wert === periode.wert;
@@ -1734,13 +1751,13 @@ function planKalender(vis){
     titel = `${MON[m.getMonth()]} ${m.getFullYear()}`;
     periode = { art:'month', wert:monthKey(erster), txt:'Ganzer Monat' };
     const dow = `<div class="az-dow">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span>${x}</span>`).join('')}</div>`;
-    let planW = '', fristW = '', msum = 0;
+    let planW = '', fristW = '', msum = 0, fanz = 0;
     for (let ws = mondayOf(erster); ws <= letzter; ws = addD(ws, 7)){
       let pz = '', fz = '';
       for (let i = 0; i < 7; i++){
         const d = addD(ws, i), tag = iso(d), aus = d.getMonth() !== m.getMonth();
         const e = aus ? [] : planAm(tag), sum = e.reduce((a, x) => a + x.p.min, 0), di = aus ? [] : fristenAm(d);
-        msum += sum;
+        msum += sum; fanz += di.length;
         const kl = `${i >= 5 ? 'we' : ''} ${aus ? 'aus' : ''} ${tag === heuteIso ? 'heute' : ''}`;
         pz += `<div class="pl-mtag ${kl} ${tag === S.planTag ? 'sel' : ''}" ${aus ? '' : `data-plan-tag="${tag}" data-act="pl-tag" data-d="${tag}"`}>
           <span class="pl-mk"><span class="az-dn">${d.getDate()}</span>${sum ? `<span class="pl-msum">${minKurz(sum)}</span>` : ''}</span>
@@ -1751,13 +1768,14 @@ function planKalender(vis){
           ${mob ? (di.length ? `<span class="pl-punkte">${di.slice(0, 4).map(t => `<i class="dot" style="--c:${areaColor(areaOf(t))}"></i>`).join('')}</span>` : '')
                 : di.slice(0, 3).map(fristItem).join('') + (di.length > 3 ? `<span class="az-mehr">+${di.length - 3}</span>` : '')}</div>`;
       }
-      const wb = derWoche(ws);
+      const wb = derWoche(ws); fanz += wb.length;
       const wband = wb.length ? `<div class="dl-wband ${sel?.art === 'week' && sel.wert === iso(ws) ? 'sel' : ''}" data-act="cal-week" data-d="${iso(ws)}" title="Ganze Woche wählen"><span class="dl-kw">KW ${kw(ws)}</span>${wb.map(t => fristChip(t)).join('')}</div>` : '';
       planW += `<div class="az-woche">${pz}</div>`;
       fristW += `<div class="az-woche">${wband}${fz}</div>`;
     }
-    plan = `<div class="pd-block">${titelZelle('Workplan')}<div class="az-cal pl-monat pd-mitte">${dow}${planW}</div>${summe(msum, 'in diesem Monat')}</div>`;
-    fristen = `<div class="pd-block">${titelZelle('Deadlines')}<div class="az-cal pl-monat pd-mitte">${dow}${fristW}</div>${ganz()}</div>`;
+    const mname = MON[m.getMonth()];
+    plan = `<div class="pd-block ${zu('plan') ? 'zu' : ''}">${titelZelle('Workplan', 'plan')}${zu('plan') ? kurz(msum ? `${mname}: <b>${minTxt(msum)}</b> geplant` : `${mname}: noch nichts geplant`) : `<div class="az-cal pl-monat pd-mitte">${dow}${planW}</div>`}${summe(msum, 'in diesem Monat')}</div>`;
+    fristen = `<div class="pd-block ${zu('frist') ? 'zu' : ''}">${titelZelle('Deadlines', 'frist')}${zu('frist') ? kurz(fanz ? `${mname}: <b>${fanz}</b> ${fanz === 1 ? 'Deadline' : 'Deadlines'}` : `${mname}: keine Deadlines`) : `<div class="az-cal pl-monat pd-mitte">${dow}${fristW}</div>`}${ganz()}</div>`;
   } else {
     const ws = S.planWoche, we = addD(ws, 6);
     titel = `KW ${kw(ws)} <span class="pl-sp">${ws.getDate()}. ${ws.getMonth() !== we.getMonth() ? MON[ws.getMonth()] + ' ' : ''}– ${we.getDate()}. ${MON[we.getMonth()]}</span>`;
@@ -1776,8 +1794,9 @@ function planKalender(vis){
         <div class="pl-bloecke">${di.map(fristItem).join('')}</div></div>`;
     }
     const wb = derWoche(ws);
-    plan = `<div class="pd-block">${titelZelle('Workplan')}<div class="pl-woche pd-woche pd-mitte">${pz}</div>${summe(wsum, 'in dieser Woche')}</div>`;
-    fristen = `<div class="pd-block">${titelZelle('Deadlines')}<div class="pd-mitte">${wb.length ? `<div class="pd-band">${wb.map(t => fristChip(t, `KW ${kw(ws)}`)).join('')}</div>` : ''}<div class="pl-woche pd-woche">${fz}</div></div>${ganz()}</div>`;
+    // Eingeklappt bleiben nur die Tagesköpfe (Datum, Summe bzw. Anzahl) – in den Workplan ziehen geht weiterhin
+    plan = `<div class="pd-block ${zu('plan') ? 'zu' : ''}">${titelZelle('Workplan', 'plan')}<div class="pl-woche pd-woche pd-mitte">${pz}</div>${summe(wsum, 'in dieser Woche')}</div>`;
+    fristen = `<div class="pd-block ${zu('frist') ? 'zu' : ''}">${titelZelle('Deadlines', 'frist')}<div class="pd-mitte">${wb.length && !zu('frist') ? `<div class="pd-band">${wb.map(t => fristChip(t, `KW ${kw(ws)}`)).join('')}</div>` : ''}<div class="pl-woche pd-woche">${fz}</div></div>${ganz()}</div>`;
   }
   const kopf = `<div class="cal-head pl-head"><h2>${titel}</h2>
       ${seg('planArt', [['woche', 'Woche'], ['monat', 'Monat']]).replace(/data-act="set" data-k="planArt"/g, 'data-act="pl-art"')}
@@ -3457,6 +3476,10 @@ document.addEventListener('click', e => {
     case 'e-imp': { const t = T.find(x => x.id === id); if (t) editTodo(t, t => { t.imp = el.dataset.v || null; }); break; }
     case 'e-load': { const t = T.find(x => x.id === id); if (t) editTodo(t, t => { t.load = el.dataset.v || null; }); break; }
     case 'e-sort': { const t = T.find(x => x.id === id); if (t){ editTodo(t, t => { t.status = 'open'; }); toast('Einsortiert'); } break; }
+    case 'pd-zu': {
+      const k = el.dataset.v; S.pdZu[k] = !S.pdZu[k];
+      try { localStorage.setItem('brain72-pdzu', JSON.stringify(S.pdZu)); } catch (err) {}
+      renderMain(); break; }
     case 'gruppe': S.gruppe = S.gruppe === el.dataset.v && el.dataset.v !== 'kat' ? 'kat' : el.dataset.v; renderMain(); break;
     case 'set': {
       const k = el.dataset.k;
@@ -3954,6 +3977,7 @@ async function boot(){
   try { S.theme = localStorage.getItem('brain-theme') || localStorage.getItem('klar-theme') || 'auto'; } catch (e) {}
   try { const k = JSON.parse(localStorage.getItem('brain72-kalart') || '{}'); if (k.dl === 'woche' || k.dl === 'monat') S.dlArt = k.dl; if (k.plan === 'woche' || k.plan === 'monat') S.planArt = k.plan; } catch (e) {}
   try { Object.assign(S.openArea, JSON.parse(localStorage.getItem('brain-areas') || '{}')); } catch (e) {}
+  try { const z = JSON.parse(localStorage.getItem('brain72-pdzu') || '{}'); S.pdZu.plan = z.plan === true; S.pdZu.frist = z.frist === true; } catch (e) {}
   try { Object.assign(S.calAreas, JSON.parse(localStorage.getItem('brain-calareas') || '{}')); } catch (e) {}
   try { const w = +localStorage.getItem('brain72-dw'); if (w) setzeDetailBreite(w); } catch (e) {}
   try { const sw = +localStorage.getItem('brain72-sbw'); if (sw) setzeMenuBreite(sw); } catch (e) {}
