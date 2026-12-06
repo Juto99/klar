@@ -493,6 +493,22 @@ button.pd-titel:hover svg.i{opacity:.8}
 .pd-zeilen button:not(.on):hover{color:var(--text)}
 .pd-zw{font-size:11.5px;font-weight:600;color:var(--text-3);font-variant-numeric:tabular-nums}
 .pd-zeilen button.on .pd-zw{color:var(--sel-line)}
+/* Deadlines-Zeile: dezenter Orangerot-Schimmer, Workplan behält seinen grünen */
+.pd-kopf{--frist:color-mix(in srgb,var(--danger) 55%,var(--warn))}
+.pd-frist{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--frist) 22%,var(--line))}
+.pd-frist .pd-mitte{background:color-mix(in srgb,var(--frist) 3.5%,var(--surface))}
+.pd-frist .pd-band,.pd-frist .az-dow{background:color-mix(in srgb,var(--frist) 7%,var(--surface-2))}
+.pd-frist .pd-titel,.pd-frist .dl-ganz:not(.sel){background:color-mix(in srgb,var(--frist) 9%,var(--surface-2));color:color-mix(in srgb,var(--frist) 75%,var(--text))}
+.pd-frist button.pd-titel:hover,.pd-frist .dl-ganz:not(.sel):hover{background:color-mix(in srgb,var(--frist) 16%,var(--surface-2))}
+.pd-frist .pl-tag.we,.pd-frist .pl-mtag.we{background:color-mix(in srgb,var(--frist) 8%,var(--surface))}
+.pd-frist .pl-tag.heute,.pd-frist .pl-mtag.heute{background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
+.pd-plan .pd-titel{background:color-mix(in srgb,var(--sel-line) 7%,var(--surface-2));color:color-mix(in srgb,var(--sel-line) 70%,var(--text))}
+.pd-plan button.pd-titel:hover{background:color-mix(in srgb,var(--sel-line) 14%,var(--surface-2))}
+.pd-zeilen button[data-v="frist"].on .pd-zk{background:var(--frist)}
+.pd-zeilen button[data-v="frist"].on .pd-zw{color:var(--frist)}
+/* Der ganze obere Teil samt Seitentitel steht still; der Rand oben gehört mit dazu */
+.pd-kopf{margin-top:-28px;padding-top:28px}
+.pd-kopf.frei{margin-top:0;padding-top:0}
 /* Liste: geplante Stunden direkt nach der Tickbox */
 .row-plan{flex:none;width:58px;margin-left:2px;display:flex;align-items:center}
 .row-plan b{display:inline-block;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--sel-line) 13%,transparent);color:color-mix(in srgb,var(--sel-line) 78%,var(--text));font-size:11.5px;font-weight:600;line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -965,7 +981,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
   button.pd-titel{flex-direction:row;gap:7px}
   .pd-titel svg.i{display:none}
   .pd-zeilen{order:5;flex:1 0 100%;margin:8px 0 0}
-  .row-plan{width:42px;margin-left:0}
+  .row-plan{width:auto;margin-left:0}
   .row-plan b{padding:1px 4px;font-size:10px}
   .pl-frist svg.i{display:none}
   .dl-ganz{padding:10px 0;border-left:0;border-top:1px solid var(--line)}
@@ -990,6 +1006,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
   .col-a{display:none}
   .row-due{flex:0 0 72px;padding-left:5px}
   .row-people .av:nth-child(n+4){display:none}
+  .row .col-fl:empty,.row .row-people:empty,.row .row-plan.leer{display:none}
   .parkbtn{width:26px;height:26px}
   .set-row{flex-wrap:wrap;padding:8px 0}
   .set-row .ren{flex:1 1 140px;min-width:120px;padding:6px 8px}
@@ -1041,7 +1058,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 
 <script>
 'use strict';
-const APP_VERSION = 'v81';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
+const APP_VERSION = 'v82';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
 
 /* ============ Datum ============ */
 const DAY = 864e5;
@@ -1783,8 +1800,8 @@ function planKalender(vis){
       fristW += `<div class="az-woche">${wband}${fz}</div>`;
     }
     psum = msum;
-    plan = `<div class="pd-block">${titelZelle('Workplan', 'plan')}<div class="az-cal pl-monat pd-mitte">${dow}${planW}</div>${summe(msum, 'in diesem Monat')}</div>`;
-    fristen = `<div class="pd-block">${titelZelle('Deadlines', 'frist')}<div class="az-cal pl-monat pd-mitte">${dow}${fristW}</div>${ganz()}</div>`;
+    plan = `<div class="pd-block pd-plan">${titelZelle('Workplan', 'plan')}<div class="az-cal pl-monat pd-mitte">${dow}${planW}</div>${summe(msum, 'in diesem Monat')}</div>`;
+    fristen = `<div class="pd-block pd-frist">${titelZelle('Deadlines', 'frist')}<div class="az-cal pl-monat pd-mitte">${dow}${fristW}</div>${ganz()}</div>`;
   } else {
     const ws = S.planWoche, we = addD(ws, 6);
     titel = `KW ${kw(ws)} <span class="pl-sp">${ws.getDate()}. ${ws.getMonth() !== we.getMonth() ? MON[ws.getMonth()] + ' ' : ''}– ${we.getDate()}. ${MON[we.getMonth()]}</span>`;
@@ -1803,8 +1820,8 @@ function planKalender(vis){
         <div class="pl-bloecke">${di.map(fristItem).join('')}</div></div>`;
     }
     const wb = derWoche(ws); fanz += wb.length; psum = wsum;
-    plan = `<div class="pd-block">${titelZelle('Workplan', 'plan')}<div class="pl-woche pd-woche pd-mitte">${pz}</div>${summe(wsum, 'in dieser Woche')}</div>`;
-    fristen = `<div class="pd-block">${titelZelle('Deadlines', 'frist')}<div class="pd-mitte">${wb.length ? `<div class="pd-band">${wb.map(t => fristChip(t, `KW ${kw(ws)}`)).join('')}</div>` : ''}<div class="pl-woche pd-woche">${fz}</div></div>${ganz()}</div>`;
+    plan = `<div class="pd-block pd-plan">${titelZelle('Workplan', 'plan')}<div class="pl-woche pd-woche pd-mitte">${pz}</div>${summe(wsum, 'in dieser Woche')}</div>`;
+    fristen = `<div class="pd-block pd-frist">${titelZelle('Deadlines', 'frist')}<div class="pd-mitte">${wb.length ? `<div class="pd-band">${wb.map(t => fristChip(t, `KW ${kw(ws)}`)).join('')}</div>` : ''}<div class="pl-woche pd-woche">${fz}</div></div>${ganz()}</div>`;
   }
   // Umschalter: welche Kalenderzeilen zu sehen sind – jede für sich; daneben die Summe des Zeitraums
   const zeitraum = S.planArt === 'monat' ? 'in diesem Monat' : 'in dieser Woche';
@@ -1858,8 +1875,7 @@ function viewPlanung(){
     body = (groups.some(g => g.items.length) ? groupsHTML(groups, { rowOpts:zeilenOpt, ohneLeiste:true }) : (fertig.length ? '' : leer)) + erledigtBlock + erledigteTrefferHTML();
   }
   const spalten = S.allView === 'grid' ? '' : spaltenLeiste();
-  return header('Plan and Do', esc(longDate(TODAY))) +
-    `<div class="pd-kopf" id="pd-kopf">${kalender}${filterLeiste()}${suchFeld()}${projInfo}${spalten}</div>` + body;
+  return `<div class="pd-kopf" id="pd-kopf">${header('Plan and Do', esc(longDate(TODAY)))}${kalender}${filterLeiste()}${suchFeld()}${projInfo}${spalten}</div>` + body;
 }
 // Der Kopf bleibt stehen, solange er nicht mehr als 85 % der Höhe einnimmt (sonst bliebe für die Liste kein Platz)
 function pdFixieren(){
