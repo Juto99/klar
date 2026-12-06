@@ -436,7 +436,11 @@ body.pl-ziehen,body.pl-ziehen *{cursor:grabbing!important;user-select:none!impor
 .pl-filter{margin-top:18px}
 /* Plan in der Detailansicht */
 .z-plan-l{margin-top:12px;display:flex;flex-direction:column;gap:6px}
-.z-plan-l .z-plan{font-size:12.5px;font-weight:600}
+.z-plan-l .z-plan{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pl-dsum{font-weight:500;color:var(--text-3);font-variant-numeric:tabular-nums}
+.pl-alt-k{margin-top:10px;color:var(--text-2)}
+.pl-alt-weg{margin-left:auto;height:24px;font-size:12px}
+.pl-dz.vorbei .pl-dt{color:var(--text-3)}
 .pl-dz{display:grid;grid-template-columns:minmax(0,1fr) 76px auto 28px;align-items:center;gap:6px}
 .pl-dt{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-dz .pl-von{width:76px}
@@ -509,6 +513,8 @@ button.pd-titel:hover svg.i{opacity:.8}
 /* Der ganze obere Teil samt Seitentitel steht still; der Rand oben gehört mit dazu */
 .pd-kopf{margin-top:-28px;padding-top:28px}
 .pd-kopf.frei{margin-top:0;padding-top:0}
+.pd-kal.knapp .pl-monat .pl-mtag{min-height:84px}
+.pd-kal.knapp{overflow-y:auto;overscroll-behavior:contain;border-radius:14px;box-shadow:inset 0 -10px 10px -12px rgba(20,24,33,.35)}
 /* Liste: geplante Stunden direkt nach der Tickbox */
 .row-plan{flex:none;width:58px;margin-left:2px;display:flex;align-items:center}
 .row-plan b{display:inline-block;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--sel-line) 13%,transparent);color:color-mix(in srgb,var(--sel-line) 78%,var(--text));font-size:11.5px;font-weight:600;line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1058,7 +1064,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 
 <script>
 'use strict';
-const APP_VERSION = 'v82';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
+const APP_VERSION = 'v83';   // bei jeder Veröffentlichung zusammen mit sw.js erhöhen
 
 /* ============ Datum ============ */
 const DAY = 864e5;
@@ -1834,7 +1840,7 @@ function planKalender(vis){
       <button class="icon-btn" data-act="pl-nav" data-v="-1" aria-label="Zurück">${ic('chevL')}</button><button class="btn btn-g btn-s" data-act="pl-heute">Heute</button><button class="icon-btn" data-act="pl-nav" data-v="1" aria-label="Weiter">${ic('chevR')}</button></div>`;
   const leiste = `<div class="dl-leiste">${sel ? `<button class="btn btn-t btn-s" data-act="cal-clear">${ic('close')}Auswahl aufheben</button>` : ''}
       <span class="lg-hint">${[!zu('plan') && !mob && 'To-do in den Workplan ziehen, um es einzuplanen', !zu('frist') && (mob ? 'Deadline-Tag antippen: steht in der Liste zuerst' : 'Deadline-Tag anklicken: steht in der Liste zuerst')].filter(Boolean).join(' · ')}</span></div>`;
-  return kopf + (zu('plan') ? '' : plan) + (zu('frist') ? '' : fristen) + (sel || !zu('plan') || !zu('frist') ? leiste : '');
+  return kopf + `<div class="pd-kal">${zu('plan') ? '' : plan}${zu('frist') ? '' : fristen}</div>` + (sel || !zu('plan') || !zu('frist') ? leiste : '');
 }
 function viewPlanung(){
   const mob = isMobile(), sel = S.calSel;
@@ -1877,11 +1883,24 @@ function viewPlanung(){
   const spalten = S.allView === 'grid' ? '' : spaltenLeiste();
   return `<div class="pd-kopf" id="pd-kopf">${header('Plan and Do', esc(longDate(TODAY)))}${kalender}${filterLeiste()}${suchFeld()}${projInfo}${spalten}</div>` + body;
 }
-// Der Kopf bleibt stehen, solange er nicht mehr als 85 % der Höhe einnimmt (sonst bliebe für die Liste kein Platz)
+// Der Kopf steht fest. Wird er höher als 70 % des Fensters (etwa der Monat mit beiden Zeilen), scrollt der
+// Kalender in sich, damit für die Liste darunter Platz bleibt. Am Handy scrollt alles zusammen.
+let PD_KAL = { k:'', y:0 };
+const pdKalKey = () => `${S.planArt}|${S.planArt === 'monat' ? monthKey(S.planMonat) : iso(S.planWoche)}`;
+document.addEventListener('scroll', e => { if (e.target.classList?.contains('pd-kal')) PD_KAL = { k:pdKalKey(), y:e.target.scrollTop }; }, true);
 function pdFixieren(){
   const k = document.getElementById('pd-kopf'); if (!k) return;
+  const kal = k.querySelector('.pd-kal');
   k.classList.remove('frei');
-  if (isMobile() || k.offsetHeight > $('#main').clientHeight * 0.85) k.classList.add('frei');
+  if (kal){ kal.classList.remove('knapp'); kal.style.maxHeight = ''; }
+  if (isMobile()){ k.classList.add('frei'); return; }
+  const h = $('#main').clientHeight;
+  if (kal && k.offsetHeight > h * 0.72){
+    kal.style.maxHeight = Math.max(160, Math.round(h * 0.72 - (k.offsetHeight - kal.offsetHeight))) + 'px';
+    kal.classList.add('knapp');
+    kal.scrollTop = PD_KAL.k === pdKalKey() ? PD_KAL.y : 0;
+  }
+  if (k.offsetHeight > h * 0.92) k.classList.add('frei');   // nur bei winzigen Fenstern
 }
 addEventListener('resize', pdFixieren);
 
@@ -1970,19 +1989,27 @@ function planBlock(t, p, art = 'woche'){
 }
 // Detailansicht: Einplanungen ab heute mit Uhrzeit, Dauer und Entfernen
 function planInfo(t){
-  const k = plaene(t).filter(p => p.tag >= iso(TODAY)).sort((a, b) => a.tag.localeCompare(b.tag) || (planVon(a) ?? 9999) - (planVon(b) ?? 9999));
+  const heute = iso(TODAY), ord = (a, b) => a.tag.localeCompare(b.tag) || (planVon(a) ?? 9999) - (planVon(b) ?? 9999);
+  const k = plaene(t).filter(p => p.tag >= heute).sort(ord);
+  // Vergangene Planung bleibt sichtbar und lässt sich einzeln entfernen – der Workplan soll zeigen, was wirklich war
+  const alt = plaene(t).filter(p => p.tag < heute).sort((a, b) => -ord(a, b));
   const offen = isOpen(t);
-  if (!k.length && !offen) return '';
+  if (!k.length && !alt.length && !offen) return '';
   const plus = offen ? `<button class="pl-add pl-add-d" data-act="pl-add" data-id="${t.id}" title="Ohne Uhrzeit einplanen – Tag im Workplan wählen">${ic('plus')}${tagTxt(S.planTag)} einplanen</button>` : '';
   const dauerWahl = p => {
     const opts = PLAN_DAUERN.includes(p.min) ? PLAN_DAUERN : [...PLAN_DAUERN, p.min].sort((a, b) => a - b);
     return `<select class="pl-dauer" data-pl-dauer="${p.id}" data-id="${t.id}" aria-label="Geplante Dauer">${opts.map(m => `<option value="${m}"${m === p.min ? ' selected' : ''}>${minTxt(m)}</option>`).join('')}</select>`;
   };
-  return `<div class="z-plan-l"><div class="z-plan">${ic('plan')}Geplant</div>${k.map(p => `<div class="pl-dz">
-      <span class="pl-dt">${tagTxt(p.tag)}</span>
+  const zeile = (p, vorbei) => `<div class="pl-dz ${vorbei ? 'vorbei' : ''}">
+      <span class="pl-dt">${vorbei ? `${WD[P(p.tag).getDay()]} ${P(p.tag).getDate()}. ${MONS[P(p.tag).getMonth()]}` : tagTxt(p.tag)}</span>
       <input type="time" class="z-in pl-von" step="900" data-pl-von="${p.id}" data-id="${t.id}" value="${p.von || ''}" aria-label="Beginn" title="Beginn – leer lassen für ohne Uhrzeit">
       ${dauerWahl(p)}
-      <button class="icon-btn pl-weg" data-act="pl-weg" data-id="${t.id}" data-pid="${p.id}" title="Aus dem Plan nehmen" aria-label="Aus dem Plan nehmen">${ic('close')}</button></div>`).join('')}${plus}</div>`;
+      <button class="icon-btn pl-weg" data-act="pl-weg" data-id="${t.id}" data-pid="${p.id}" title="${vorbei ? 'Entfernen – hat nicht stattgefunden' : 'Aus dem Plan nehmen'}" aria-label="Aus dem Plan nehmen">${ic('close')}</button></div>`;
+  const summe = l => minTxt(l.reduce((a, p) => a + p.min, 0));
+  return `<div class="z-plan-l"><div class="z-plan">${ic('plan')}Geplant${k.length ? `<span class="pl-dsum">${summe(k)}</span>` : ''}</div>${k.map(p => zeile(p, false)).join('')}${plus}
+    ${alt.length ? `<div class="z-plan pl-alt-k">Vergangen<span class="pl-dsum">${alt.length} × · ${summe(alt)}</span>
+      <button class="btn btn-t btn-s pl-alt-weg" data-act="pl-weg-alt" data-id="${t.id}" title="Alle vergangenen Planungen dieses To-dos entfernen">Alle entfernen</button></div>
+      ${alt.map(p => zeile(p, true)).join('')}` : ''}</div>`;
 }
 // Ziehen & Ablegen: Maus an der ganzen Zeile, Finger am Griff (sonst würde jedes Wischen zum Ziehen)
 let plDrag = null, plKlickBis = 0;
@@ -2017,7 +2044,16 @@ addEventListener('pointermove', e => {
     document.body.classList.add('pl-ziehen'); plDrag.src.classList.add('pl-quelle');
     // Am Rand des Inhalts mitscrollen, damit der Kalender auch von weit unten erreichbar ist
     plDrag.scroll = setInterval(() => {
-      if (!plDrag?.an || document.querySelector('#pd-kopf:not(.frei)')) return;   // fester Kopf: der Workplan ist immer sichtbar
+      if (!plDrag?.an) return;
+      if (document.querySelector('#pd-kopf:not(.frei)')){
+        // Fester Kopf: höchstens der Kalender selbst scrollt, wenn er in sich rollt
+        const k = document.querySelector('.pd-kal.knapp'); if (!k) return;
+        const r = k.getBoundingClientRect(), y = plDrag.py;
+        if (plDrag.px < r.left || plDrag.px > r.right || y < r.top - 40 || y > r.bottom + 40) return;
+        const d = y < r.top + 50 ? -(r.top + 50 - y) / 4 : y > r.bottom - 50 ? (y - (r.bottom - 50)) / 4 : 0;
+        if (d){ k.scrollTop += d; plZiel(plDrag.px, plDrag.py); }
+        return;
+      }
       const m = $('#main'), r = m.getBoundingClientRect(), y = plDrag.py;
       const d = y < r.top + 80 ? -(r.top + 80 - y) / 4 : y > r.bottom - 80 ? (y - (r.bottom - 80)) / 4 : 0;
       if (d){ m.scrollTop += d; plZiel(plDrag.px, plDrag.py); }
@@ -2418,7 +2454,7 @@ function renderMain(){
   $('#main').innerHTML = `<div class="main-inner">${html}</div>`;
   $('#main').scrollTop = scroll;
   leisteAusrichten();
-  pdFixieren();
+  pdFixieren(); requestAnimationFrame(pdFixieren);   // nochmals, sobald das Detailfenster seine Breite hat
 }
 
 /* ============ Detail ============ */
@@ -3547,6 +3583,9 @@ document.addEventListener('click', e => {
       planTagAnpassen(); renderMain(); break; }
     case 'pl-heute': S.planWoche = THIS_MON; S.planMonat = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1); S.planTag = iso(TODAY); renderMain(); break;
     case 'pl-add': { e.stopPropagation(); const t = T.find(x => x.id === id); if (t) planHinzu(t, S.planTag); break; }
+    case 'pl-weg-alt': { e.stopPropagation(); const t = T.find(x => x.id === id); if (!t) break;
+      const n = plaene(t).filter(p => p.tag < iso(TODAY)).length;
+      planSetzen(t, plaene(t).filter(p => p.tag >= iso(TODAY)), `${n} vergangene ${n === 1 ? 'Planung' : 'Planungen'} entfernt`); break; }
     case 'pl-weg': { e.stopPropagation(); const t = T.find(x => x.id === id); if (!t) break;
       planSetzen(t, plaene(t).filter(p => p.id !== el.dataset.pid), `„${kurzTitel(t)}“ aus dem Plan genommen`); break; }
     case 'cal-prev': case 'cal-next': {
